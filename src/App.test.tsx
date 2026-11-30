@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, act, fireEvent } from '@testing-library/react';
+import { render, screen, act, fireEvent, cleanup } from '@testing-library/react';
 import App from './App';
 import { type Sink, setAnalyticsSink, _resetAnalytics } from './utils/analytics';
 
@@ -272,5 +272,27 @@ describe('оформление', () => {
     fireEvent.click(last);
     expect(last).toHaveAttribute('aria-checked', 'true');
     expect(localStorage.getItem('board-game-timer-kit')).toBeTruthy();
+  });
+});
+
+describe('язык', () => {
+  it('переключается в настройке, имена по умолчанию переводятся, выбор запоминается', async () => {
+    const { setLangPref } = await import('./i18n');
+    fireEvent.change(screen.getByLabelText('Язык'), { target: { value: 'en' } });
+    expect(screen.getByText(/Start game/)).toBeInTheDocument();
+    expect(screen.getByLabelText('Name 1')).toHaveValue('Player 1');
+    expect(localStorage.getItem('board-game-timer-lang')).toBe('en');
+    setLangPref('auto');
+  });
+});
+
+describe('сохранение настройки без запуска игры', () => {
+  it('изменения в быстрой настройке переживают перезапуск приложения', () => {
+    fireEvent.change(screen.getByLabelText('Имя 1'), { target: { value: 'Петя' } });
+    fireEvent.click(screen.getByText('Таймер').closest('button')!);
+    cleanup();
+    render(<App />);
+    expect(screen.getByLabelText('Имя 1')).toHaveValue('Петя');
+    expect(screen.getByText('Таймер').closest('button')).toHaveClass('selected');
   });
 });
