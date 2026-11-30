@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "93602798990",
+    "project_id": "board-game-timer-6194f",
+    "storage_bucket": "board-game-timer-6194f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:93602798990:android:5e74aae137ca7c4c0fd8df",
+        "android_client_info": {
+          "package_name": "com.eni4ka.boardgametimer"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB9ROh2-JGLj9Xe6zbqE-KCp7kBGFh5ExM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
