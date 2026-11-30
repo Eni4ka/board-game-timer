@@ -13,8 +13,10 @@
   },
   "dependencies": {
     "@capacitor-community/admob": "^8.4.2",
+    "@capacitor-firebase/analytics": "^8.6.0",
     "@capacitor/android": "^8.6.2",
     "@capacitor/core": "^8.6.2",
+    "firebase": "^12.19.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },

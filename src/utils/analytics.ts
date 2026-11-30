@@ -2,8 +2,8 @@ import { Capacitor } from '@capacitor/core';
 import { BUILD } from './build';
 
 /**
- * Слой аналитики. Пока Firebase не подключён, события никуда не уходят
- * (в режиме разработки печатаются в консоль). Подключение — через setAnalyticsSink.
+ * Слой аналитики. В Android-приложении события уходят в Firebase (initAnalytics),
+ * в веб-версии и тестах — никуда (в режиме разработки печатаются в консоль).
  * Список событий и целевые показатели: docs/metrics.md.
  */
 export type Params = Record<string, string | number | boolean>;
@@ -11,6 +11,18 @@ export type Sink = (name: string, params: Params) => void;
 
 let sink: Sink | null = null;
 export const setAnalyticsSink = (s: Sink | null) => { sink = s; };
+
+/** Подключает Firebase Analytics. Только в Android-приложении; веб-версия ничего не отправляет. */
+export async function initAnalytics() {
+    if (!Capacitor.isNativePlatform()) return;
+    try {
+        const { FirebaseAnalytics } = await import('@capacitor-firebase/analytics');
+        await FirebaseAnalytics.setUserProperty({ key: 'build_env', value: BUILD.env || 'production' });
+        setAnalyticsSink((name, params) => { FirebaseAnalytics.logEvent({ name, params }).catch(() => {}); });
+    } catch (e) {
+        console.warn('Аналитика не подключилась:', e);
+    }
+}
 
 const launchedAt = Date.now();
 
