@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
-    "cap:sync": "vite build && cap sync android"
+    "cap:sync": "vite build && cap sync android",
+    "store:graphics": "vite build && node scripts/store/screenshots.cjs dist store/graphics"
   },
   "dependencies": {
     "@capacitor-community/admob": "^8.4.2",
