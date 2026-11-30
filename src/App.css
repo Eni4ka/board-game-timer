@@ -231,14 +231,10 @@
     border-top: 1px solid var(--surface-2);
 }
 
-/* Выбор оформления: только цвета, 4 в ряд */
-.kits { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.setup .kit-card {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
-    padding: 8px; min-height: 0;
-}
-.setup .kit-card.selected { background: var(--surface-2); border-color: var(--text); outline: 2px solid var(--text); outline-offset: 2px; }
-.kit-card i { aspect-ratio: 1; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.25); }
+/* Выбор оформления: только названия */
+.kits { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.setup .kit-card { padding: 8px 14px; }
+.setup .kit-card.selected { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
 
 .build-info { margin: 8px 0 24px; padding-top: 8px; border-top: 1px solid var(--surface-2); }
 .build-info dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: 0.95rem; }
