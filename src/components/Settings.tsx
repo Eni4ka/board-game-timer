@@ -219,12 +219,10 @@ const Settings = ({ players, mode, startTime, autoPass, canContinue, kitId, onKi
                             key={k.id}
                             role="radio"
                             aria-checked={k.id === kitId}
-                            aria-label={k.name}
-                            title={k.name}
                             className={`kit-card ${k.id === kitId ? 'selected' : ''}`}
                             onClick={() => onKitChange(k.id)}
                         >
-                            {k.players.map((c) => <i key={c} style={{ background: c }} />)}
+                            {k.name}
                         </button>
                     ))}
                 </div>
