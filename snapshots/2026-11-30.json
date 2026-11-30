@@ -1,0 +1,25 @@
+{
+  "generated_at": "2026-11-30T10:06:30.976Z",
+  "period": {
+    "from": "2026-11-23",
+    "to": "2026-11-29"
+  },
+  "sources": {
+    "bigquery": {
+      "status": "error",
+      "error": "METRICS_GCP_SA_KEY не задан"
+    },
+    "admob": {
+      "status": "error",
+      "error": "POST https://oauth2.googleapis.com/token → 401: {\n  \"error\": \"unauthorized_client\",\n  \"error_description\": \"Unauthorized\"\n}"
+    },
+    "play_vitals": {
+      "status": "error",
+      "error": "METRICS_GCP_SA_KEY не задан"
+    },
+    "play_store": {
+      "status": "not_configured",
+      "note": "Установки и конверсия страницы: нужен ID бакета массовых отчётов Play Console"
+    }
+  }
+}
