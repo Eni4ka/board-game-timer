@@ -19,7 +19,7 @@ describe('аналитика', () => {
   });
   it('итог партии: ходы и время, отрезок отправляется один раз', () => {
     gameStarted('timer', 3, 300, false);
-    turnPassed('tap'); turnPassed('button'); playTick(42);
+    turnPassed('tap'); turnPassed('auto'); playTick(42);
     flushGame(); flushGame();
     const summaries = sink.mock.calls.filter(([n]) => n === 'game_summary');
     expect(summaries).toHaveLength(1);

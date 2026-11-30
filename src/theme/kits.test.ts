@@ -52,6 +52,21 @@ describe('темы оформления', () => {
         });
     }
 
+    it('у игрока во всех темах один цветовой тон — меняется только оттенок', () => {
+        const hue = (hex: string) => {
+            const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+            const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+            if (!d) return 0;
+            const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+            return (h * 60 + 360) % 360;
+        };
+        const base = kitById(DEFAULT_KIT_ID).players.map(hue);
+        for (const kit of KITS) kit.players.forEach((c, i) => {
+            const diff = Math.abs(hue(c) - base[i]);
+            expect(Math.min(diff, 360 - diff), `${kit.id} #${i + 1} ${c}`).toBeLessThanOrEqual(15);
+        });
+    });
+
     it('CSS темы: тёмные токены по умолчанию и светлые по теме телефона', () => {
         const css = kitCss(kitById(DEFAULT_KIT_ID));
         expect(css).toContain('--surface-2:');

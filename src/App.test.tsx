@@ -79,9 +79,10 @@ describe('секундомер и правила хода', () => {
     expect(activeTime()).toBe('0:05');
     expect(miniText('next')).toContain('0:00');
   });
-  it('«Передать ход» и тап по центру переключают игрока по кругу', () => {
+  it('тап по центру переключает игрока по кругу, кнопки «Передать ход» нет', () => {
+    expect(screen.queryByText('Передать ход')).toBeNull();
     tick(2);
-    fireEvent.click(screen.getByText('Передать ход'));
+    fireEvent.click(q('.pane-active'));
     tick(3);
     expect(activeName()).toBe('Игрок 2');
     expect(activeTime()).toBe('0:03');
@@ -240,16 +241,25 @@ describe('о сборке', () => {
   });
 });
 
+describe('подсказка про касание', () => {
+  it('видна до первой передачи хода и исчезает после', () => {
+    startDefault();
+    expect(screen.getByText(/Коснитесь экрана/)).toBeInTheDocument();
+    fireEvent.click(q('.pane-active'));
+    expect(screen.queryByText(/Коснитесь экрана/)).toBeNull();
+  });
+});
+
 describe('аналитика в игре', () => {
   it('начало партии и передача хода отправляют события', () => {
     const sink = vi.fn<Sink>();
     setAnalyticsSink(sink);
     startDefault();
-    fireEvent.click(screen.getByText('Передать ход'));
+    fireEvent.click(q('.pane-active'));
     fireEvent.click(q('.pane-active'));
     const names = sink.mock.calls.map(([n]) => n);
     expect(names).toContain('game_start');
-    expect(sink.mock.calls.filter(([n]) => n === 'turn_pass').map(([, p]) => p.method)).toEqual(['button', 'tap']);
+    expect(sink.mock.calls.filter(([n]) => n === 'turn_pass').map(([, p]) => p.method)).toEqual(['tap', 'tap']);
     _resetAnalytics();
   });
 });

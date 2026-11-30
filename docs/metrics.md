@@ -46,7 +46,7 @@
 | `game_start` | нажали «Начать игру» | `game_id`, `mode`, `players`, `start_time`, `auto_pass`, `seconds_since_launch` |
 | `game_restored` | открыли приложение с сохранённой партией | `game_id`, `mode`, `players` |
 | `game_summary` | свернули приложение или начали новую партию (отрезок партии) | `game_id`, `mode`, `players`, `turns`, `play_seconds` |
-| `turn_pass` | передали ход | `method`: `tap` / `button` / `auto`, `game_id` |
+| `turn_pass` | передали ход | `method`: `tap` (касание экрана) / `auto`, `game_id` |
 | `pause` / `resume` | кнопка паузы | `mode` |
 | `time_adjust` | ±10 с / ±1 мин | `delta`, `mode` |
 | `timer_reset` | сброс времени игрока | `mode` |
