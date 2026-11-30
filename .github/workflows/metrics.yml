@@ -3,9 +3,6 @@ on:
   schedule:
     - cron: '23 4 * * 1'   # понедельник, 04:23 UTC
   workflow_dispatch:
-  push:
-    branches: [claude/analytics-events]   # временно: проверочный запуск из рабочей ветки
-    paths: ['scripts/metrics/**', '.github/workflows/metrics.yml']
 permissions:
   contents: write
 concurrency:
