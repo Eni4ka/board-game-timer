@@ -1,44 +1,28 @@
-# Google Play listing
+# Страница в Google Play
 
-Target: English-speaking audience (US, UK, CA, AU, IE, NZ first). Default store language: English (US).
+Страница в магазине переведена на 14 языков. Google Play сам показывает пользователю описание на языке его телефона,
+а если такого перевода нет — на языке по умолчанию (en-US). Приложение при первом запуске тоже включает язык
+телефона (настройка «Язык» → «Как в системе»). Название под иконкой на телефоне переведено в
+`android/app/src/main/res/values-*/strings.xml`.
 
-## English (en-US) — DEFAULT language
-**Title (30):** Game Timer: Player Turns
-**Short (80):** Turn timer and chess clock for board games, 2–6 players
-**Full:**
-Game Timer is a simple turn timer for board games, chess, poker and game nights.
+| Что | Где |
+|---|---|
+| Название (≤ 30), краткое (≤ 80) и полное (≤ 4000) описание | `store/listings/<язык>.json` |
+| 4 скриншота 1080×1920 и баннер 1024×500 | `store/graphics/<язык>/` — генерирует `npm run store:graphics` из настоящего приложения |
+| Иконка 512×512 | `store/icon-512.png` |
+| Загрузка в Google Play | GitHub Actions → «Store listing» → Run workflow (`listing` — всё, `icon` — только иконка) |
 
-• Stopwatch mode: see who takes the longest to think
-• Countdown mode (chess clock): set minutes per player
-• 2 to 6 players with custom names and colors
-• Pass the turn with one tap on a card or the button
-• Pause, reset, quick ±1 and ±5 minute adjustments
-• Sound alerts: last-minute warning and time-up signal
-• Works offline, no sign-up
+Языки: en-US (по умолчанию), es-ES, es-419, pt-BR, ru-RU, de-DE, fr-FR, it-IT, pl-PL, tr-TR, uk, ja-JP, ko-KR, zh-CN.
 
-Great for board games, chess, go, poker, trivia, RPG and family game nights.
+## Как устроены тексты (ASO)
+- Главный поисковый запрос — в названии: «board game timer», «таймер для настольных игр», «Brettspiel-Timer» и т. п.;
+  второй — «chess clock / шахматные часы» — в названии или кратком описании.
+- Первые строки полного описания повторяют ключевые запросы естественными фразами — по ним Google индексирует сильнее всего.
+- Без названий чужих игр и брендов, без «лучший», «№1», эмодзи и капса в названии — за это Google отклоняет страницу.
+- Скриншоты: 1) ход касанием экрана, 2) последняя минута, 3) быстрая настройка, 4) темы. Подпись сверху — на языке страницы.
 
-## Русский (ru-RU) — перевод
-**Название (до 30 симв.):** Игровой таймер: ходы игроков
-**Краткое описание (до 80):** Таймер ходов и шахматные часы для настольных игр на 2–6 игроков
-**Полное описание:**
-Игровой таймер: простой таймер ходов для настольных игр, покера, шахмат и игр с друзьями.
-
-• Режим секундомера: смотрите, кто сколько думает
-• Режим обратного отсчёта (шахматные часы): задайте время на игрока в минутах
-• От 2 до 6 игроков, свои имена и цвета
-• Передача хода одним тапом по карточке или кнопкой
-• Пауза, сброс, быстрая корректировка времени ±1 и ±5 минут
-• Звуковые сигналы: предупреждение в последнюю минуту и сигнал окончания времени
-• Работает без интернета, без регистрации
-
-Подходит для настольных игр, шахмат, го, покера, викторин, ролевых и семейных игр.
-
-## Keywords / ASO
-RU (secondary): таймер для настольных игр, шахматные часы, таймер ходов, секундомер, игровой таймер, таймер для игроков
-EN (primary): board game timer, chess clock, turn timer, game timer, player timer, stopwatch
-
-## Остальное
-- Категория: Инструменты (Tools) или Настольные игры; возраст 3+, содержит рекламу: да
-- Privacy policy URL: https://eni4ka.github.io/board-game-timer/privacy.html (после включения Pages)
-- Скриншоты: минимум 2 телефонных, 1080x1920; иконка 512x512 (public/spider.png)
+## Что ещё влияет на показы (делается в Play Console)
+- **Категория:** «Настольные игры» относится к играм, а приложение — «Инструменты» (Tools). Сменить тип «приложение/игра» нельзя.
+- **Оценки и отзывы:** после 2–3 удачных партий можно показывать системный запрос оценки (In-App Review).
+- **Теги приложения** (Play Console → «Настройки магазина» → «Теги»): выбрать до 5 тегов про таймеры и настольные игры.
+- **Эксперименты со страницей** (Play Console → «Развитие» → «Эксперименты»): A/B-тест иконки и первых скриншотов.
