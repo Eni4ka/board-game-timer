@@ -38,6 +38,7 @@
 ## События приложения
 
 У каждого события есть `app_version`, `build_env` (`internal` / `production`) и `platform`.
+Свойства пользователя: `build_env`, `app_version`, `ui_kit` (выбранная тема оформления — см. `docs/personas.md`).
 Код: `src/utils/analytics.ts`.
 
 | Событие | Когда | Параметры |
@@ -51,6 +52,7 @@
 | `timer_reset` | сброс времени игрока | `mode` |
 | `time_up` | у игрока вышло время | `auto_pass`, `players` |
 | `setup_open` | открыли настройки | `started` |
+| `kit_change` | сменили тему оформления | `kit`, `from` |
 | `first_open`, `session_start`, `ad_impression` | автоматически (Firebase, AdMob) | — |
 
 ## Сверка после релиза

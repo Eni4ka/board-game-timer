@@ -6,14 +6,22 @@ export function formatTime(seconds: number): string {
     return (h > 0 ? `${h}:` : '') + `${mm}:${s.toString().padStart(2, '0')}`;
 }
 
-/** Чёрный или белый текст, в зависимости от яркости фона (#rrggbb). */
-export function textOn(hex: string): string {
+const luminance = (hex: string) => {
     const c = (i: number) => {
         const v = parseInt(hex.substr(i, 2), 16) / 255;
         return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
     };
-    const lum = 0.2126 * c(1) + 0.7152 * c(3) + 0.0722 * c(5);
-    return lum > 0.35 ? '#111111' : '#ffffff';
+    return 0.2126 * c(1) + 0.7152 * c(3) + 0.0722 * c(5);
+};
+const contrast = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+
+/** Чёрный или белый текст — тот, что контрастнее на этом фоне (#rrggbb). */
+export function textOn(hex: string): string {
+    const bg = luminance(hex);
+    return contrast(bg, luminance('#111111')) >= contrast(bg, 1) ? '#111111' : '#ffffff';
 }
 
-export const PALETTE = ['#4FC3F7', '#F06292', '#81C784', '#FFD54F', '#BA68C8', '#FF8A65'];
+import { kitById } from '../theme/kits';
+
+/** Цвета игроков темы по умолчанию. Палитра выбранной темы — kitById(id).players. */
+export const PALETTE = kitById(null).players;

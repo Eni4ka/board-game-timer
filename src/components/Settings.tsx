@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { t } from '../i18n';
-import { PALETTE } from '../utils/format';
+import { KITS, kitById, remapColor } from '../theme/kits';
 import { clampName, nameLength, NAME_MAX } from '../utils/names';
 import { MAX_PLAYERS, MIN_SECONDS, MAX_SECONDS } from '../utils/storage';
 import { BUILD, showBuildInfo, formatBuildDate } from '../utils/build';
@@ -14,6 +14,8 @@ type Props = {
     startTime: number;
     autoPass: boolean;
     canContinue: boolean;
+    kitId: string;
+    onKitChange: (id: string) => void;
     onStart: (cfg: SetupResult) => void;
     onClose: () => void;
 };
@@ -25,13 +27,23 @@ const QUICK_MINUTES = [1, 3, 5, 10, 15, 30];
 const digits = (s: string) => s.replace(/\D/g, '').slice(0, 3);
 const clampSeconds = (total: number) => Math.min(MAX_SECONDS, Math.max(MIN_SECONDS, total));
 
-const Settings = ({ players, mode, startTime, autoPass, canContinue, onStart, onClose }: Props) => {
+const Settings = ({ players, mode, startTime, autoPass, canContinue, kitId, onKitChange, onStart, onClose }: Props) => {
+    const PALETTE = kitById(kitId).players;
     const nextId = useRef(players.length);
     const [list, setList] = useState<Row[]>(players.map((p, i) => ({ ...p, id: i })));
     const [m, setM] = useState(mode);
     const [mins, setMins] = useState(String(Math.floor(startTime / 60)));
     const [secs, setSecs] = useState(String(startTime % 60));
     const [auto, setAuto] = useState(autoPass);
+
+    // Смена темы прямо в настройке: цвета в списке игроков тоже переходят на новую палитру
+    const prevPalette = useRef(PALETTE);
+    useEffect(() => {
+        const from = prevPalette.current;
+        if (from === PALETTE) return;
+        prevPalette.current = PALETTE;
+        setList((prev) => prev.map((p) => ({ ...p, color: remapColor(p.color, from, PALETTE) })));
+    }, [PALETTE]);
 
     const total = () => clampSeconds((parseInt(mins, 10) || 0) * 60 + Math.min(59, parseInt(secs, 10) || 0));
     const normalize = () => {
@@ -104,22 +116,30 @@ const Settings = ({ players, mode, startTime, autoPass, canContinue, onStart, on
                                 />
                                 <span className="counter">{nameLength(p.name)}/{NAME_MAX}</span>
                             </div>
-                            <input
-                                type="color"
-                                aria-label={`${t('color')} ${i + 1}`}
-                                value={p.color || PALETTE[0]}
-                                onChange={(e) => patch(i, { color: e.target.value })}
-                            />
                             <div className="row-actions">
                                 <button aria-label={`${t('moveUp')} ${i + 1}`} disabled={i === 0} onClick={() => move(i, -1)}>▲</button>
                                 <button aria-label={`${t('moveDown')} ${i + 1}`} disabled={i === list.length - 1} onClick={() => move(i, 1)}>▼</button>
-                                <button aria-label={`${t('removeNamed')} ${i + 1}`} disabled={list.length <= 2} onClick={() => removeAt(i)}>✕</button>
+                                <button className="danger-icon" aria-label={`${t('removeNamed')} ${i + 1}`} disabled={list.length <= 2} onClick={() => removeAt(i)}>✕</button>
                             </div>
                             <div className="swatches">
-                                {PALETTE.map((c) => (
-                                    <button key={c} className="swatch" style={{ background: c }}
-                                            aria-label={c} onClick={() => patch(i, { color: c })} />
-                                ))}
+                                {PALETTE.map((c) => {
+                                    const on = (p.color || PALETTE[0]).toLowerCase() === c.toLowerCase();
+                                    return (
+                                        <button key={c} className={`swatch ${on ? 'on' : ''}`} style={{ background: c }}
+                                                aria-label={c} aria-pressed={on} onClick={() => patch(i, { color: c })}>
+                                            {on ? '✓' : ''}
+                                        </button>
+                                    );
+                                })}
+                                <label className="swatch swatch-custom" title={t('customColor')}>
+                                    <span aria-hidden="true">…</span>
+                                    <input
+                                        type="color"
+                                        aria-label={`${t('color')} ${i + 1}`}
+                                        value={p.color || PALETTE[0]}
+                                        onChange={(e) => patch(i, { color: e.target.value })}
+                                    />
+                                </label>
                             </div>
                             {(nameDup || colorDup) && (
                                 <div className="hint warn" role="note">
@@ -148,8 +168,8 @@ const Settings = ({ players, mode, startTime, autoPass, canContinue, onStart, on
                 <h3>{t('params')}</h3>
                 {m === 'timer' ? (
                     <>
-                        <div className="setup-row">
-                            <span>{t('minutes')}</span>
+                        <div className="field-label">{t('minutes')}</div>
+                        <div className="setup-row time-row">
                             <input
                                 type="number"
                                 inputMode="numeric"
@@ -181,14 +201,36 @@ const Settings = ({ players, mode, startTime, autoPass, canContinue, onStart, on
                                 <button key={q} className={curTotal === q * 60 ? 'selected' : ''} onClick={() => setTotal(q * 60)}>{q}</button>
                             ))}
                         </div>
-                        <label className="setup-row check">
+                        <label className="check">
                             <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} />
-                            {t('autoPass')}
+                            <span>{t('autoPass')}</span>
                         </label>
                     </>
                 ) : (
                     <p>{t('noParams')}</p>
                 )}
+            </section>
+
+            <section>
+                <h3>{t('appearance')}</h3>
+                <div className="kits" role="radiogroup" aria-label={t('appearance')}>
+                    {KITS.map((k) => (
+                        <button
+                            key={k.id}
+                            role="radio"
+                            aria-checked={k.id === kitId}
+                            className={`kit-card ${k.id === kitId ? 'selected' : ''}`}
+                            onClick={() => onKitChange(k.id)}
+                        >
+                            <span className="kit-dots" aria-hidden="true">
+                                {k.players.map((c) => <i key={c} style={{ background: c }} />)}
+                            </span>
+                            <b>{k.name}</b>
+                            <span>{k.description}</span>
+                        </button>
+                    ))}
+                </div>
+                <div className="hint">{t('appearanceHint')}</div>
             </section>
 
             <div className="setup-actions">

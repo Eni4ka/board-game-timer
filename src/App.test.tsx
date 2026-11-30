@@ -253,3 +253,14 @@ describe('аналитика в игре', () => {
     _resetAnalytics();
   });
 });
+
+describe('оформление', () => {
+  it('в настройке можно выбрать тему, выбор сохраняется', () => {
+    const cards = screen.getAllByRole('radio');
+    expect(cards.length).toBeGreaterThanOrEqual(1);
+    const last = cards[cards.length - 1];
+    fireEvent.click(last);
+    expect(last).toHaveAttribute('aria-checked', 'true');
+    expect(localStorage.getItem('board-game-timer-kit')).toBeTruthy();
+  });
+});

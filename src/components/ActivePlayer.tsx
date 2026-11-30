@@ -46,7 +46,7 @@ const ActivePlayer = ({ name, time, color, mode, paused, onPass, onReset, onAdju
         <div
             role="button"
             tabIndex={0}
-            className={`pane pane-active ${warning ? 'warning' : ''} ${timeUp ? 'time-up' : ''}`}
+            className={`pane pane-active ${warning && !timeUp ? 'warning' : ''} ${timeUp ? 'time-up' : ''} ${paused ? 'paused' : ''}`}
             style={{ backgroundColor: color, color: fg }}
             onClick={onPass}
             onKeyDown={(e) => {
@@ -68,7 +68,7 @@ const ActivePlayer = ({ name, time, color, mode, paused, onPass, onReset, onAdju
                     title={confirm ? t('confirmReset') : t('resetTimer')}
                     aria-label={confirm ? t('confirmReset') : t('resetTimer')}
                     onClick={reset}
-                >{confirm ? '?' : '↺'}</button>
+                >{confirm ? t('confirmResetShort') : '↺'}</button>
             </div>
         </div>
     );

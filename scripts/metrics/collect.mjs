@@ -94,11 +94,14 @@ ev AS (
       (SELECT value.string_value FROM UNNEST(event_params) WHERE key = 'app_version'),
       (SELECT value.string_value FROM UNNEST(user_properties) WHERE key = 'app_version'),
       app_info.version) AS ver,
+    COALESCE((SELECT value.string_value FROM UNNEST(user_properties) WHERE key = 'ui_kit'), 'unknown') AS kit,
     (SELECT value.string_value FROM UNNEST(event_params) WHERE key = 'game_id') AS game_id,
     (SELECT COALESCE(value.int_value, CAST(value.double_value AS INT64)) FROM UNNEST(event_params) WHERE key = 'play_seconds') AS play_seconds,
     (SELECT COALESCE(value.int_value, CAST(value.double_value AS INT64)) FROM UNNEST(event_params) WHERE key = 'turns') AS turns,
     (SELECT COALESCE(value.int_value, CAST(value.double_value AS INT64)) FROM UNNEST(event_params) WHERE key = 'seconds_since_launch') AS ssl,
     (SELECT value.string_value FROM UNNEST(event_params) WHERE key = 'method') AS method,
+    (SELECT value.string_value FROM UNNEST(event_params) WHERE key = 'mode') AS mode,
+    (SELECT COALESCE(value.int_value, CAST(value.double_value AS INT64)) FROM UNNEST(event_params) WHERE key = 'players') AS players,
     (SELECT COALESCE(value.double_value, CAST(value.int_value AS FLOAT64)) FROM UNNEST(event_params) WHERE key = 'value') AS ad_value,
     event_timestamp AS ts
   FROM \`${PROJECT}.${ds}.events_*\`
@@ -193,6 +196,23 @@ SELECT e.env, e.ver,
 FROM ev e GROUP BY e.env, e.ver ORDER BY e.env, e.ver`;
 }
 
+function byKitSql(ds) {
+    const { from, to } = period;
+    return `
+WITH ${EVENTS_CTE(ds, from, to)},
+games AS (SELECT env, kit, game_id, SUM(play_seconds) AS secs, SUM(turns) AS turns
+          FROM ev WHERE n = 'game_summary' AND game_id IS NOT NULL GROUP BY env, kit, game_id),
+starts AS (SELECT env, kit, game_id, ANY_VALUE(mode) AS mode, ANY_VALUE(players) AS players
+           FROM ev WHERE n = 'game_start' GROUP BY env, kit, game_id)
+SELECT e.env, e.kit,
+  COUNT(DISTINCT e.u) AS users,
+  COUNTIF(e.n = 'game_start') AS games_started,
+  ANY_VALUE((SELECT AVG(secs) / 60 FROM games g WHERE g.env = e.env AND g.kit = e.kit)) AS avg_game_minutes,
+  ANY_VALUE((SELECT AVG(players) FROM starts s WHERE s.env = e.env AND s.kit = e.kit)) AS avg_players,
+  ANY_VALUE((SELECT COUNTIF(mode = 'timer') / NULLIF(COUNT(*), 0) FROM starts s WHERE s.env = e.env AND s.kit = e.kit)) AS timer_mode_share
+FROM ev e GROUP BY e.env, e.kit ORDER BY e.env, users DESC`;
+}
+
 async function collectBigQuery() {
     const token = await serviceAccountToken('https://www.googleapis.com/auth/cloud-platform');
     const list = await http(`https://bigquery.googleapis.com/bigquery/v2/projects/${PROJECT}/datasets`, { token });
@@ -211,7 +231,8 @@ async function collectBigQuery() {
     const retention = await bqQuery(token, retentionSql(ds));
     for (const r of retention) for (const k of ['d1', 'd7', 'd30', 'w1', 'w4']) r[`${k}_rate`] = r[`${k}_cohort`] ? round(r[`${k}_returned`] / r[`${k}_cohort`]) : null;
     const by_version = await bqQuery(token, byVersionSql(ds));
-    return { status: 'ok', dataset: ds, summary, retention, by_version_28d: by_version };
+    const by_kit = await bqQuery(token, byKitSql(ds));
+    return { status: 'ok', dataset: ds, summary, retention, by_version_28d: by_version, by_kit_7d: by_kit };
 }
 
 // ---------- AdMob ----------
