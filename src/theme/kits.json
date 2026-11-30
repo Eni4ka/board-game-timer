@@ -1,0 +1,29 @@
+{
+  "kitName": "Игровой таймер",
+  "kitNameLatin": "Game Timer",
+  "kitTagline": "",
+  "default": "classic",
+  "themes": [
+    {
+      "id": "classic",
+      "name": "Классика",
+      "description": "Нейтральное оформление",
+      "personas": [],
+      "players": ["#4FC3F7", "#F06292", "#81C784", "#FFD54F", "#BA68C8", "#FF8A65"],
+      "light": {
+        "bg": "#F4F5F7", "surface": "#FFFFFF", "surface2": "#E9ECF1", "text": "#111827", "text2": "#4B5563",
+        "border": "#6B7280", "primary": "#1D4ED8", "onPrimary": "#FFFFFF", "success": "#15803D", "onSuccess": "#FFFFFF",
+        "danger": "#B91C1C", "dangerText": "#B91C1C", "warnText": "#92400E", "focus": "#1D4ED8", "paneRing": "#111827",
+        "alarm": "#D50000", "overlay": "rgba(17, 24, 39, 0.45)", "adjustBg": "#111827", "adjustText": "#FFFFFF",
+        "adjustBorder": "#FFFFFF", "timeUpBg": "#B71C1C", "timeUpText": "#FFFFFF", "warnTime": "#7F0000"
+      },
+      "dark": {
+        "bg": "#0F1115", "surface": "#1A1D24", "surface2": "#252A33", "text": "#F3F4F6", "text2": "#A7B0BE",
+        "border": "#6B7585", "primary": "#2563EB", "onPrimary": "#FFFFFF", "success": "#15803D", "onSuccess": "#FFFFFF",
+        "danger": "#DC2626", "dangerText": "#F87171", "warnText": "#FBBF24", "focus": "#60A5FA", "paneRing": "#FFFFFF",
+        "alarm": "#FF1744", "overlay": "rgba(0, 0, 0, 0.7)", "adjustBg": "#111827", "adjustText": "#FFFFFF",
+        "adjustBorder": "#FFFFFF", "timeUpBg": "#B71C1C", "timeUpText": "#FFFFFF", "warnTime": "#7F0000"
+      }
+    }
+  ]
+}

@@ -21,4 +21,7 @@ export function textOn(hex: string): string {
     return contrast(bg, luminance('#111111')) >= contrast(bg, 1) ? '#111111' : '#ffffff';
 }
 
-export const PALETTE = ['#4FC3F7', '#F06292', '#81C784', '#FFD54F', '#BA68C8', '#FF8A65'];
+import { kitById } from '../theme/kits';
+
+/** Цвета игроков темы по умолчанию. Палитра выбранной темы — kitById(id).players. */
+export const PALETTE = kitById(null).players;

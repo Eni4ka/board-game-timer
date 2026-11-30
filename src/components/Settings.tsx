@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { t } from '../i18n';
-import { PALETTE } from '../utils/format';
+import { KITS, kitById, remapColor } from '../theme/kits';
 import { clampName, nameLength, NAME_MAX } from '../utils/names';
 import { MAX_PLAYERS, MIN_SECONDS, MAX_SECONDS } from '../utils/storage';
 import { BUILD, showBuildInfo, formatBuildDate } from '../utils/build';
@@ -14,6 +14,8 @@ type Props = {
     startTime: number;
     autoPass: boolean;
     canContinue: boolean;
+    kitId: string;
+    onKitChange: (id: string) => void;
     onStart: (cfg: SetupResult) => void;
     onClose: () => void;
 };
@@ -25,13 +27,23 @@ const QUICK_MINUTES = [1, 3, 5, 10, 15, 30];
 const digits = (s: string) => s.replace(/\D/g, '').slice(0, 3);
 const clampSeconds = (total: number) => Math.min(MAX_SECONDS, Math.max(MIN_SECONDS, total));
 
-const Settings = ({ players, mode, startTime, autoPass, canContinue, onStart, onClose }: Props) => {
+const Settings = ({ players, mode, startTime, autoPass, canContinue, kitId, onKitChange, onStart, onClose }: Props) => {
+    const PALETTE = kitById(kitId).players;
     const nextId = useRef(players.length);
     const [list, setList] = useState<Row[]>(players.map((p, i) => ({ ...p, id: i })));
     const [m, setM] = useState(mode);
     const [mins, setMins] = useState(String(Math.floor(startTime / 60)));
     const [secs, setSecs] = useState(String(startTime % 60));
     const [auto, setAuto] = useState(autoPass);
+
+    // Смена темы прямо в настройке: цвета в списке игроков тоже переходят на новую палитру
+    const prevPalette = useRef(PALETTE);
+    useEffect(() => {
+        const from = prevPalette.current;
+        if (from === PALETTE) return;
+        prevPalette.current = PALETTE;
+        setList((prev) => prev.map((p) => ({ ...p, color: remapColor(p.color, from, PALETTE) })));
+    }, [PALETTE]);
 
     const total = () => clampSeconds((parseInt(mins, 10) || 0) * 60 + Math.min(59, parseInt(secs, 10) || 0));
     const normalize = () => {
@@ -197,6 +209,28 @@ const Settings = ({ players, mode, startTime, autoPass, canContinue, onStart, on
                 ) : (
                     <p>{t('noParams')}</p>
                 )}
+            </section>
+
+            <section>
+                <h3>{t('appearance')}</h3>
+                <div className="kits" role="radiogroup" aria-label={t('appearance')}>
+                    {KITS.map((k) => (
+                        <button
+                            key={k.id}
+                            role="radio"
+                            aria-checked={k.id === kitId}
+                            className={`kit-card ${k.id === kitId ? 'selected' : ''}`}
+                            onClick={() => onKitChange(k.id)}
+                        >
+                            <span className="kit-dots" aria-hidden="true">
+                                {k.players.map((c) => <i key={c} style={{ background: c }} />)}
+                            </span>
+                            <b>{k.name}</b>
+                            <span>{k.description}</span>
+                        </button>
+                    ))}
+                </div>
+                <div className="hint">{t('appearanceHint')}</div>
             </section>
 
             <div className="setup-actions">

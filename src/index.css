@@ -1,4 +1,5 @@
-/* Цвета двух тем. Тема выбирается автоматически по настройке телефона. */
+/* Запасные цвета (тема «по умолчанию»). Выбранная тема оформления переопределяет их
+   из src/theme/kits.json — см. applyKit(). Светлый/тёмный вариант — по теме телефона. */
 :root {
   color-scheme: dark;
   --bg: #0F1115;
@@ -17,6 +18,13 @@
   --pane-ring: #FFFFFF;
   --alarm: #FF1744;
   --overlay: rgba(0, 0, 0, 0.7);
+  --on-success: #FFFFFF;
+  --adjust-bg: #111827;
+  --adjust-text: #FFFFFF;
+  --adjust-border: #FFFFFF;
+  --time-up-bg: #B71C1C;
+  --time-up-text: #FFFFFF;
+  --warn-time: #7F0000;
   --r-lg: 16px;
   --r-md: 12px;
 

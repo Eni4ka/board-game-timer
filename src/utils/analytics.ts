@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { BUILD } from './build';
+import { loadKitId } from '../theme/kits';
 
 /**
  * Слой аналитики. В Android-приложении события уходят в Firebase (initAnalytics),
@@ -19,6 +20,7 @@ export async function initAnalytics() {
         const { FirebaseAnalytics } = await import('@capacitor-firebase/analytics');
         await FirebaseAnalytics.setUserProperty({ key: 'build_env', value: BUILD.env || 'production' });
         await FirebaseAnalytics.setUserProperty({ key: 'app_version', value: BUILD.version });
+        await FirebaseAnalytics.setUserProperty({ key: 'ui_kit', value: loadKitId() });
         setAnalyticsSink((name, params) => { FirebaseAnalytics.logEvent({ name, params }).catch(() => {}); });
     } catch (e) {
         console.warn('Аналитика не подключилась:', e);
@@ -33,6 +35,14 @@ export function track(name: string, params: Params = {}) {
     const p: Params = { ...params, app_version: BUILD.version, build_env: BUILD.env || 'production', platform: platform() };
     if (import.meta.env.DEV && import.meta.env.MODE !== 'test') console.debug('[analytics]', name, p);
     try { sink?.(name, p); } catch { /* аналитика не должна ломать игру */ }
+}
+
+/** Выбранная тема оформления — свойство пользователя, чтобы сравнивать поведение по типажам. */
+export function setKitProperty(kit: string) {
+    if (!Capacitor.isNativePlatform()) return;
+    import('@capacitor-firebase/analytics')
+        .then(({ FirebaseAnalytics }) => FirebaseAnalytics.setUserProperty({ key: 'ui_kit', value: kit }))
+        .catch(() => {});
 }
 
 // --- Партия: id сохраняется, чтобы восстановленная игра считалась той же партией ---

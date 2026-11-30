@@ -62,13 +62,13 @@
 
 /* Последняя минута: красная рамка мигает, время тёмно-красное */
 .pane-active.warning { border-width: 8px; animation: alarm 1s steps(1) infinite; }
-.pane-active.warning .pane-time { color: #7F0000; }
+.pane-active.warning .pane-time { color: var(--warn-time); }
 @keyframes alarm { 50% { border-color: var(--alarm); } }
 
 /* Время вышло: вся плашка красная */
 .pane-active.time-up {
-    background: #B71C1C !important;
-    color: #FFFFFF !important;
+    background: var(--time-up-bg) !important;
+    color: var(--time-up-text) !important;
     border-color: var(--pane-ring);
 }
 .pane-active.time-up .pane-status { font-size: 1.6rem; text-transform: uppercase; }
@@ -94,16 +94,16 @@
     padding: 0 7px;
     font-size: clamp(0.85rem, 3.7vw, 1.05rem);
     font-weight: 800;
-    color: #FFFFFF;
-    background: #111827;
-    border: 3px solid #FFFFFF;
+    color: var(--adjust-text);
+    background: var(--adjust-bg);
+    border: 3px solid var(--adjust-border);
     border-radius: var(--r-md);
     cursor: pointer;
-    transition: transform 0.08s;
+    transition: transform 0.08s, filter 0.08s;
 }
-.adjust-btn:active { transform: scale(0.96); background: #000; }
+.adjust-btn:active { transform: scale(0.96); filter: brightness(0.85); }
 .reset-btn { margin-left: 10px; }
-.adjust-btn.confirm { background: #B91C1C; min-width: 84px; font-size: 0.95rem; }
+.adjust-btn.confirm { background: var(--danger); color: #FFFFFF; min-width: 84px; font-size: 0.95rem; }
 
 .controls { flex: 0 0 auto; display: flex; gap: 6px; }
 .ctl {
@@ -163,7 +163,7 @@
 .setup button:active:not(:disabled) { transform: scale(0.97); filter: brightness(0.9); }
 .setup button:disabled { opacity: 0.4; cursor: default; }
 .setup button.selected { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
-.setup button.primary { background: var(--success); border-color: var(--success); color: #FFFFFF; font-size: 1.2rem; padding: 14px; }
+.setup button.primary { background: var(--success); border-color: var(--success); color: var(--on-success); font-size: 1.2rem; padding: 14px; }
 .setup input[type='text'], .setup input[type='number'] {
     background: var(--bg);
     color: var(--text);
@@ -229,6 +229,18 @@
     background: var(--surface);
     border-top: 1px solid var(--surface-2);
 }
+
+/* Выбор оформления */
+.kits { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.setup .kit-card {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+    text-align: left; padding: 10px 12px;
+}
+.kit-card b { font-size: 1.05rem; }
+.kit-card > span:last-child { font-size: 0.85rem; font-weight: 500; line-height: 1.3; }
+.kit-dots { display: flex; gap: 3px; margin-bottom: 2px; }
+.kit-dots i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.25); }
+@media (max-width: 340px) { .kits { grid-template-columns: 1fr; } }
 
 .build-info { margin: 8px 0 24px; padding-top: 8px; border-top: 1px solid var(--surface-2); }
 .build-info dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: 0.95rem; }

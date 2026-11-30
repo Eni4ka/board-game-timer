@@ -6,21 +6,23 @@ import Settings, { type SetupResult } from './components/Settings';
 import SettingsIcon from './components/SettingsIcon';
 import type { Player } from './types';
 import { playClick, smallPlayClick } from './utils/sound';
-import { PALETTE } from './utils/format';
+import { applyKit, kitById, loadKitId, remapColor, saveKitId } from './theme/kits';
 import { t } from './i18n';
 import { loadState, saveState } from './utils/storage';
-import { track, flushGame, gameStarted, gameRestored, turnPassed, playTick } from './utils/analytics';
+import { track, flushGame, gameStarted, gameRestored, turnPassed, playTick, setKitProperty } from './utils/analytics';
 
-const defaultPlayers: Player[] = [
-    { name: `${t('player')} 1`, time: 0, color: PALETTE[0] },
-    { name: `${t('player')} 2`, time: 0, color: PALETTE[1] },
+const defaultPlayers = (palette: string[]): Player[] => [
+    { name: `${t('player')} 1`, time: 0, color: palette[0] },
+    { name: `${t('player')} 2`, time: 0, color: palette[1] },
 ];
 
 function App() {
     // Восстанавливаем сохранённую партию: игра стоит на паузе, настройки не открываются
     const [saved] = useState(loadState);
+    const [kitId, setKitId] = useState(loadKitId);
+    const palette = kitById(kitId).players;
     const resumed = !!saved?.started;
-    const [players, setPlayers] = useState<Player[]>(saved?.players ?? defaultPlayers);
+    const [players, setPlayers] = useState<Player[]>(() => saved?.players ?? defaultPlayers(kitById(loadKitId()).players));
     const [activeIndex, setActiveIndex] = useState(saved?.activeIndex ?? 0);
     const [paused, setPaused] = useState(resumed);
     const [showSetup, setShowSetup] = useState(!resumed); // при первом запуске сразу открывается быстрая настройка
@@ -154,6 +156,17 @@ function App() {
         gameStarted(cfg.mode, cfg.players.length, cfg.startTime, cfg.autoPass);
     };
 
+    // Смена оформления: цвета игроков переходят на палитру новой темы по номеру
+    const changeKit = (id: string) => {
+        const from = kitById(kitId).players;
+        const kit = applyKit(id);
+        saveKitId(kit.id);
+        setKitId(kit.id);
+        setPlayers((ps) => ps.map((p) => ({ ...p, color: remapColor(p.color, from, kit.players) })));
+        track('kit_change', { kit: kit.id, from: kitById(kitId).id });
+        setKitProperty(kit.id);
+    };
+
     const adjust = (delta: number) => {
         track('time_adjust', { delta, mode });
         setPlayers((ps) => ps.map((p, i) => (i === activeIndex ? { ...p, time: Math.max(0, p.time + delta) } : p)));
@@ -166,18 +179,18 @@ function App() {
 
     return (
         <div className="app">
-            <MiniPlayer position="prev" label={t('previous')} name={prev.name} time={prev.time} color={prev.color || PALETTE[0]} />
+            <MiniPlayer position="prev" label={t('previous')} name={prev.name} time={prev.time} color={prev.color || palette[0]} />
             <ActivePlayer
                 name={active.name}
                 time={active.time}
-                color={active.color || PALETTE[0]}
+                color={active.color || palette[0]}
                 mode={mode}
                 paused={paused}
                 onPass={() => pass('tap')}
                 onReset={reset}
                 onAdjust={adjust}
             />
-            <MiniPlayer position="next" label={t('next')} name={next.name} time={next.time} color={next.color || PALETTE[1]} />
+            <MiniPlayer position="next" label={t('next')} name={next.name} time={next.time} color={next.color || palette[1]} />
 
             <div className="controls">
                 <button
@@ -202,6 +215,8 @@ function App() {
                         startTime={startTime}
                         autoPass={autoPass}
                         canContinue={started}
+                        kitId={kitId}
+                        onKitChange={changeKit}
                         onStart={startGame}
                         onClose={() => setShowSetup(false)}
                     />
