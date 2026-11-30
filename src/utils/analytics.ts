@@ -85,7 +85,7 @@ export function gameRestored() {
     if (game) track('game_restored', { game_id: game.id, mode: game.mode, players: game.players });
 }
 
-export function turnPassed(method: 'tap' | 'button' | 'auto') {
+export function turnPassed(method: 'tap' | 'auto') {
     turns++;
     track('turn_pass', { method, game_id: game?.id ?? '' });
 }

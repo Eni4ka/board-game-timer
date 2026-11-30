@@ -12,11 +12,12 @@ type Props = {
     onPass: () => void;
     onReset: () => void;
     onAdjust: (delta: number) => void;
+    showTapHint?: boolean;
 };
 
 const STEPS: [number, string][] = [[-60, '−1:00'], [-10, '−0:10'], [10, '+0:10'], [60, '+1:00']];
 
-const ActivePlayer = ({ name, time, color, mode, paused, onPass, onReset, onAdjust }: Props) => {
+const ActivePlayer = ({ name, time, color, mode, paused, onPass, onReset, onAdjust, showTapHint }: Props) => {
     const fg = textOn(color);
     const timeUp = mode === 'timer' && time === 0;
     const warning = mode === 'timer' && time <= 60;
@@ -57,7 +58,7 @@ const ActivePlayer = ({ name, time, color, mode, paused, onPass, onReset, onAdju
             <div className="pane-name">{name}</div>
             <div className="pane-time">{formatTime(time)}</div>
             <div className="pane-status" aria-live="polite">
-                {timeUp ? t('timeUp') : paused ? `❚❚ ${t('paused')}` : ''}
+                {timeUp ? t('timeUp') : paused ? `❚❚ ${t('paused')}` : showTapHint ? <span className="tap-hint">{t('tapToPass')}</span> : ''}
             </div>
             <div className="adjust-row" style={{ color: fg }} onClick={(e) => e.stopPropagation()}>
                 {STEPS.map(([d, label]) => (

@@ -138,7 +138,9 @@ function App() {
         return () => clearTimeout(id);
     }, [autoPass, mode, running, activeTime, activeIndex, n, players]);
 
-    const pass = (method: 'tap' | 'button') => {
+    const [passes, setPasses] = useState(0);
+    const pass = (method: 'tap') => {
+        setPasses((n) => n + 1);
         playClick();
         turnPassed(method);
         setActiveIndex((i) => (i + 1) % n);
@@ -187,6 +189,7 @@ function App() {
                 mode={mode}
                 paused={paused}
                 onPass={() => pass('tap')}
+                showTapHint={passes === 0 && !paused}
                 onReset={reset}
                 onAdjust={adjust}
             />
@@ -202,9 +205,8 @@ function App() {
                 </button>
                 <button className="pause-button ctl" onClick={() => { playClick(); track(paused ? 'resume' : 'pause', { mode }); setPaused((p) => !p); }}
                         aria-label={paused ? t('resume') : t('pause')}>
-                    {paused ? '▶' : '❚❚'}
+                    {paused ? `▶ ${t('resume')}` : `❚❚ ${t('pause')}`}
                 </button>
-                <button className="pass-turn-button ctl" onClick={() => pass('button')}>{t('passTurn')}</button>
             </div>
 
             {showSetup && (
