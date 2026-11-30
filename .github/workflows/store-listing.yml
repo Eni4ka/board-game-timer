@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: 'listing — тексты, скриншоты, баннер и иконка на всех языках; icon — только иконка'
+        description: 'status — только посмотреть, что в Google Play; listing — тексты, скриншоты, баннер и иконка; icon — только иконка'
         type: choice
-        options: [listing, icon]
+        options: [status, listing, icon]
         default: listing
       languages:
         description: 'Только эти языки через запятую (например ru-RU,en-US); пусто — все'
@@ -23,5 +23,6 @@ jobs:
           WHAT: ${{ inputs.what }}
           LANGS: ${{ inputs.languages }}
         run: |
-          if [ "$WHAT" = icon ]; then node scripts/store/upload-icon.mjs store/icon-512.png
+          if [ "$WHAT" = status ]; then node scripts/store/status.mjs
+          elif [ "$WHAT" = icon ]; then node scripts/store/upload-icon.mjs store/icon-512.png
           else node scripts/store/upload-listing.mjs "$LANGS"; fi
