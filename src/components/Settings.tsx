@@ -104,22 +104,30 @@ const Settings = ({ players, mode, startTime, autoPass, canContinue, onStart, on
                                 />
                                 <span className="counter">{nameLength(p.name)}/{NAME_MAX}</span>
                             </div>
-                            <input
-                                type="color"
-                                aria-label={`${t('color')} ${i + 1}`}
-                                value={p.color || PALETTE[0]}
-                                onChange={(e) => patch(i, { color: e.target.value })}
-                            />
                             <div className="row-actions">
                                 <button aria-label={`${t('moveUp')} ${i + 1}`} disabled={i === 0} onClick={() => move(i, -1)}>▲</button>
                                 <button aria-label={`${t('moveDown')} ${i + 1}`} disabled={i === list.length - 1} onClick={() => move(i, 1)}>▼</button>
-                                <button aria-label={`${t('removeNamed')} ${i + 1}`} disabled={list.length <= 2} onClick={() => removeAt(i)}>✕</button>
+                                <button className="danger-icon" aria-label={`${t('removeNamed')} ${i + 1}`} disabled={list.length <= 2} onClick={() => removeAt(i)}>✕</button>
                             </div>
                             <div className="swatches">
-                                {PALETTE.map((c) => (
-                                    <button key={c} className="swatch" style={{ background: c }}
-                                            aria-label={c} onClick={() => patch(i, { color: c })} />
-                                ))}
+                                {PALETTE.map((c) => {
+                                    const on = (p.color || PALETTE[0]).toLowerCase() === c.toLowerCase();
+                                    return (
+                                        <button key={c} className={`swatch ${on ? 'on' : ''}`} style={{ background: c }}
+                                                aria-label={c} aria-pressed={on} onClick={() => patch(i, { color: c })}>
+                                            {on ? '✓' : ''}
+                                        </button>
+                                    );
+                                })}
+                                <label className="swatch swatch-custom" title={t('customColor')}>
+                                    <span aria-hidden="true">…</span>
+                                    <input
+                                        type="color"
+                                        aria-label={`${t('color')} ${i + 1}`}
+                                        value={p.color || PALETTE[0]}
+                                        onChange={(e) => patch(i, { color: e.target.value })}
+                                    />
+                                </label>
                             </div>
                             {(nameDup || colorDup) && (
                                 <div className="hint warn" role="note">
@@ -148,8 +156,8 @@ const Settings = ({ players, mode, startTime, autoPass, canContinue, onStart, on
                 <h3>{t('params')}</h3>
                 {m === 'timer' ? (
                     <>
-                        <div className="setup-row">
-                            <span>{t('minutes')}</span>
+                        <div className="field-label">{t('minutes')}</div>
+                        <div className="setup-row time-row">
                             <input
                                 type="number"
                                 inputMode="numeric"
@@ -181,9 +189,9 @@ const Settings = ({ players, mode, startTime, autoPass, canContinue, onStart, on
                                 <button key={q} className={curTotal === q * 60 ? 'selected' : ''} onClick={() => setTotal(q * 60)}>{q}</button>
                             ))}
                         </div>
-                        <label className="setup-row check">
+                        <label className="check">
                             <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} />
-                            {t('autoPass')}
+                            <span>{t('autoPass')}</span>
                         </label>
                     </>
                 ) : (
