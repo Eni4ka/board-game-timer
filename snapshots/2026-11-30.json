@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T10:11:21.119Z",
+  "generated_at": "2026-11-30T10:19:25.165Z",
   "period": {
     "from": "2026-11-23",
     "to": "2026-11-29"
@@ -10,8 +10,15 @@
       "note": "Датасет analytics_* ещё не создан: выгрузка появляется через сутки после первых событий"
     },
     "admob": {
-      "status": "error",
-      "error": "POST https://oauth2.googleapis.com/token → 401: {\n  \"error\": \"unauthorized_client\",\n  \"error_description\": \"Unauthorized\"\n}"
+      "status": "ok",
+      "currency": "USD",
+      "total": {
+        "match_rate": null,
+        "ctr": null,
+        "ecpm_usd": null
+      },
+      "daily": [],
+      "top_countries": []
     },
     "play_vitals": {
       "crash": {
