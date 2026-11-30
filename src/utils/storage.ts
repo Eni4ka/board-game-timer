@@ -14,6 +14,21 @@ export type Saved = {
     started: boolean;
 };
 
+/** Черновик быстрой настройки: не теряется, если закрыть приложение, не нажав «Начать игру». */
+export type SetupDraft = { players: Player[]; mode: 'stopwatch' | 'timer'; mins: string; secs: string; autoPass: boolean };
+const DRAFT_KEY = 'board-game-timer-setup-draft-v1';
+export const saveDraft = (d: SetupDraft) => { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); } catch { /* нет хранилища */ } };
+export const clearDraft = () => { try { localStorage.removeItem(DRAFT_KEY); } catch { /* нет хранилища */ } };
+export const loadDraft = (): SetupDraft | null => {
+    try {
+        const d = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? 'null') as SetupDraft | null;
+        if (!d || !Array.isArray(d.players) || d.players.length < 2 || d.players.length > MAX_PLAYERS) return null;
+        if (!d.players.every((p) => p && typeof p.name === 'string')) return null;
+        if (d.mode !== 'stopwatch' && d.mode !== 'timer') return null;
+        return { ...d, mins: String(d.mins ?? ''), secs: String(d.secs ?? ''), autoPass: !!d.autoPass };
+    } catch { return null; }
+};
+
 export const saveState = (s: Saved) => {
     try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* хранилище недоступно */ }
 };

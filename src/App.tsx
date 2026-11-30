@@ -7,7 +7,7 @@ import SettingsIcon from './components/SettingsIcon';
 import type { Player } from './types';
 import { playClick, smallPlayClick } from './utils/sound';
 import { applyKit, kitById, loadKitId, remapColor, saveKitId } from './theme/kits';
-import { t } from './i18n';
+import { t, defaultNameIndex, loadLangPref, setLangPref, lang, type LangPref } from './i18n';
 import { loadState, saveState } from './utils/storage';
 import { track, flushGame, gameStarted, gameRestored, turnPassed, playTick, setKitProperty } from './utils/analytics';
 
@@ -20,6 +20,7 @@ function App() {
     // Восстанавливаем сохранённую партию: игра стоит на паузе, настройки не открываются
     const [saved] = useState(loadState);
     const [kitId, setKitId] = useState(loadKitId);
+    const [langPref, setLangPrefState] = useState<LangPref>(loadLangPref);
     const palette = kitById(kitId).players;
     const resumed = !!saved?.started;
     const [players, setPlayers] = useState<Player[]>(() => saved?.players ?? defaultPlayers(kitById(loadKitId()).players));
@@ -169,6 +170,18 @@ function App() {
         setKitProperty(kit.id);
     };
 
+    // Смена языка: интерфейс перерисуется, имена по умолчанию («Игрок 2») переводятся
+    const changeLang = (p: LangPref) => {
+        const from = lang();
+        setLangPref(p);
+        setLangPrefState(p);
+        setPlayers((ps) => ps.map((pl) => {
+            const n = defaultNameIndex(pl.name);
+            return n ? { ...pl, name: `${t('player')} ${n}` } : pl;
+        }));
+        track('language_change', { lang: lang(), from, pref: p });
+    };
+
     const adjust = (delta: number) => {
         track('time_adjust', { delta, mode });
         setPlayers((ps) => ps.map((p, i) => (i === activeIndex ? { ...p, time: Math.max(0, p.time + delta) } : p)));
@@ -219,6 +232,8 @@ function App() {
                         canContinue={started}
                         kitId={kitId}
                         onKitChange={changeKit}
+                        langPref={langPref}
+                        onLangChange={changeLang}
                         onStart={startGame}
                         onClose={() => setShowSetup(false)}
                     />

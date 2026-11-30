@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { t } from '../i18n';
+import { t, defaultNameIndex, LANGUAGES, type LangPref } from '../i18n';
 import { KITS, kitById, remapColor } from '../theme/kits';
+
+const KIT_KEYS = { classic: 'kitClassic', 'warm-evening': 'kitWarmEvening', neon: 'kitNeon', dungeon: 'kitDungeon' } as const;
+const kitLabel = (id: string, fallback: string) => (id in KIT_KEYS ? t(KIT_KEYS[id as keyof typeof KIT_KEYS]) : fallback);
 import { clampName, nameLength, NAME_MAX } from '../utils/names';
-import { MAX_PLAYERS, MIN_SECONDS, MAX_SECONDS } from '../utils/storage';
+import { MAX_PLAYERS, MIN_SECONDS, MAX_SECONDS, loadDraft, saveDraft, clearDraft } from '../utils/storage';
 import { BUILD, showBuildInfo, formatBuildDate } from '../utils/build';
 import type { Player } from '../types';
 
@@ -16,6 +19,8 @@ type Props = {
     canContinue: boolean;
     kitId: string;
     onKitChange: (id: string) => void;
+    langPref: LangPref;
+    onLangChange: (p: LangPref) => void;
     onStart: (cfg: SetupResult) => void;
     onClose: () => void;
 };
@@ -27,14 +32,20 @@ const QUICK_MINUTES = [1, 3, 5, 10, 15, 30];
 const digits = (s: string) => s.replace(/\D/g, '').slice(0, 3);
 const clampSeconds = (total: number) => Math.min(MAX_SECONDS, Math.max(MIN_SECONDS, total));
 
-const Settings = ({ players, mode, startTime, autoPass, canContinue, kitId, onKitChange, onStart, onClose }: Props) => {
+const Settings = ({ players, mode, startTime, autoPass, canContinue, kitId, onKitChange, langPref, onLangChange, onStart, onClose }: Props) => {
     const PALETTE = kitById(kitId).players;
-    const nextId = useRef(players.length);
-    const [list, setList] = useState<Row[]>(players.map((p, i) => ({ ...p, id: i })));
-    const [m, setM] = useState(mode);
-    const [mins, setMins] = useState(String(Math.floor(startTime / 60)));
-    const [secs, setSecs] = useState(String(startTime % 60));
-    const [auto, setAuto] = useState(autoPass);
+    const [draft] = useState(loadDraft);
+    const [list, setList] = useState<Row[]>((draft?.players ?? players).map((p, i) => ({ ...p, id: i })));
+    const nextId = useRef((draft?.players ?? players).length);
+    const [m, setM] = useState(draft?.mode ?? mode);
+    const [mins, setMins] = useState(draft?.mins ?? String(Math.floor(startTime / 60)));
+    const [secs, setSecs] = useState(draft?.secs ?? String(startTime % 60));
+    const [auto, setAuto] = useState(draft?.autoPass ?? autoPass);
+
+    // Всё, что меняют в настройке, сразу сохраняется
+    useEffect(() => {
+        saveDraft({ players: list.map(({ name, time, color }) => ({ name, time, color })), mode: m, mins, secs, autoPass: auto });
+    }, [list, m, mins, secs, auto]);
 
     // Смена темы прямо в настройке: цвета в списке игроков тоже переходят на новую палитру
     const prevPalette = useRef(PALETTE);
@@ -44,6 +55,15 @@ const Settings = ({ players, mode, startTime, autoPass, canContinue, kitId, onKi
         prevPalette.current = PALETTE;
         setList((prev) => prev.map((p) => ({ ...p, color: remapColor(p.color, from, PALETTE) })));
     }, [PALETTE]);
+
+    // Смена языка: имена по умолчанию в списке тоже переводятся
+    const changeLang = (p: LangPref) => {
+        onLangChange(p);
+        setList((prev) => prev.map((pl) => {
+            const n = defaultNameIndex(pl.name);
+            return n ? { ...pl, name: `${t('player')} ${n}` } : pl;
+        }));
+    };
 
     const total = () => clampSeconds((parseInt(mins, 10) || 0) * 60 + Math.min(59, parseInt(secs, 10) || 0));
     const normalize = () => {
@@ -90,6 +110,7 @@ const Settings = ({ players, mode, startTime, autoPass, canContinue, kitId, onKi
             if (c > 1) name = `${name} ${c}`;
             return { name, time: 0, color: p.color };
         });
+        clearDraft();
         onStart({ players: result, mode: m, startTime: total(), autoPass: auto });
     };
 
@@ -222,15 +243,28 @@ const Settings = ({ players, mode, startTime, autoPass, canContinue, kitId, onKi
                             className={`kit-card ${k.id === kitId ? 'selected' : ''}`}
                             onClick={() => onKitChange(k.id)}
                         >
-                            {k.name}
+                            {kitLabel(k.id, k.name)}
                         </button>
                     ))}
                 </div>
             </section>
 
+            <section>
+                <h3><label htmlFor="lang-select">{t('language')}</label></h3>
+                <select
+                    id="lang-select"
+                    className="lang-select"
+                    value={langPref}
+                    onChange={(e) => changeLang(e.target.value as LangPref)}
+                >
+                    <option value="auto">{t('languageAuto')}</option>
+                    {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
+                </select>
+            </section>
+
             <div className="setup-actions">
                 <button className="primary" onClick={start}>▶ {t('start')}</button>
-                {canContinue && <button onClick={onClose}>{t('close')}</button>}
+                {canContinue && <button onClick={() => { clearDraft(); onClose(); }}>{t('close')}</button>}
             </div>
 
             {showBuildInfo() && (

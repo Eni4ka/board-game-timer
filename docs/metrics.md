@@ -53,6 +53,9 @@
 | `time_up` | у игрока вышло время | `auto_pass`, `players` |
 | `setup_open` | открыли настройки | `started` |
 | `kit_change` | сменили тему оформления | `kit`, `from` |
+| `language_change` | сменили язык в настройках | `lang`, `from`, `pref` (`auto` — как в системе) |
+| `ad_banner_loaded` | баннер загрузился | `testing` (тестовая реклама во внутренних сборках) |
+| `ad_banner_failed` | баннер не загрузился (повтор через 60 с и при появлении сети) | `code`, `message` |
 | `first_open`, `session_start`, `ad_impression` | автоматически (Firebase, AdMob) | — |
 
 ## Сверка после релиза
