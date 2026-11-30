@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, act, fireEvent } from '@testing-library/react';
 import App from './App';
+import { type Sink, setAnalyticsSink, _resetAnalytics } from './utils/analytics';
 
 const tick = (s: number) => act(() => { vi.advanceTimersByTime(s * 1000); });
 const q = (sel: string) => document.querySelector(sel) as HTMLElement;
@@ -236,5 +237,19 @@ describe('валидация и новые возможности', () => {
 describe('о сборке', () => {
   it('в обычной сборке блока «О сборке» нет', () => {
     expect(screen.queryByText('О сборке')).toBeNull();
+  });
+});
+
+describe('аналитика в игре', () => {
+  it('начало партии и передача хода отправляют события', () => {
+    const sink = vi.fn<Sink>();
+    setAnalyticsSink(sink);
+    startDefault();
+    fireEvent.click(screen.getByText('Передать ход'));
+    fireEvent.click(q('.pane-active'));
+    const names = sink.mock.calls.map(([n]) => n);
+    expect(names).toContain('game_start');
+    expect(sink.mock.calls.filter(([n]) => n === 'turn_pass').map(([, p]) => p.method)).toEqual(['button', 'tap']);
+    _resetAnalytics();
   });
 });

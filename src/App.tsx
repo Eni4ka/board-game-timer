@@ -9,6 +9,7 @@ import { playClick, smallPlayClick } from './utils/sound';
 import { PALETTE } from './utils/format';
 import { t } from './i18n';
 import { loadState, saveState } from './utils/storage';
+import { track, flushGame, gameStarted, gameRestored, turnPassed, playTick } from './utils/analytics';
 
 const defaultPlayers: Player[] = [
     { name: `${t('player')} 1`, time: 0, color: PALETTE[0] },
@@ -29,6 +30,9 @@ function App() {
     const [autoPass, setAutoPass] = useState(saved?.autoPass ?? false);
 
     const running = !paused && !showSetup;
+
+    // Аналитика: восстановленная партия
+    useEffect(() => { if (resumed) gameRestored(); }, [resumed]);
     const n = players.length;
     const active = players[activeIndex] ?? players[0];
     const prev = players[(activeIndex - 1 + n) % n];
@@ -46,6 +50,7 @@ function App() {
             const secs = Math.floor(acc / 1000);
             if (secs < 1) return;
             acc -= secs * 1000;
+            playTick(secs);
             setPlayers((ps) =>
                 ps.map((p, i) =>
                     i !== activeIndex
@@ -63,7 +68,7 @@ function App() {
 
     // Сворачивание приложения ставит игру на паузу (звуки и вибрация в фоне не работают)
     useEffect(() => {
-        const onHide = () => { if (document.hidden) setPaused(true); };
+        const onHide = () => { if (document.hidden) { setPaused(true); flushGame(); } };
         document.addEventListener('visibilitychange', onHide);
         return () => document.removeEventListener('visibilitychange', onHide);
     }, []);
@@ -111,10 +116,11 @@ function App() {
             finishPlayed.current = true;
             finishRef.current.currentTime = 0;
             finishRef.current.play().catch(() => {});
+            track('time_up', { auto_pass: autoPass, players: n });
             try { navigator.vibrate?.([300, 100, 300]); } catch { /* вибрации нет */ }
         }
         if (activeTime > 0) finishPlayed.current = false;
-    }, [activeTime, running, mode]);
+    }, [activeTime, running, mode, autoPass, n]);
 
     // Новый ход — сигнал об окончании времени может сработать снова
     useEffect(() => { finishPlayed.current = false; }, [activeIndex]);
@@ -125,13 +131,14 @@ function App() {
         const id = setTimeout(() => {
             const nextIdx = Array.from({ length: n - 1 }, (_, k) => (activeIndex + 1 + k) % n)
                 .find((i) => players[i].time > 0);
-            if (nextIdx !== undefined) setActiveIndex(nextIdx);
+            if (nextIdx !== undefined) { turnPassed('auto'); setActiveIndex(nextIdx); }
         }, 1500);
         return () => clearTimeout(id);
     }, [autoPass, mode, running, activeTime, activeIndex, n, players]);
 
-    const pass = () => {
+    const pass = (method: 'tap' | 'button') => {
         playClick();
+        turnPassed(method);
         setActiveIndex((i) => (i + 1) % n);
     };
 
@@ -144,13 +151,18 @@ function App() {
         setPaused(false);
         setStarted(true);
         setShowSetup(false);
+        gameStarted(cfg.mode, cfg.players.length, cfg.startTime, cfg.autoPass);
     };
 
-    const adjust = (delta: number) =>
+    const adjust = (delta: number) => {
+        track('time_adjust', { delta, mode });
         setPlayers((ps) => ps.map((p, i) => (i === activeIndex ? { ...p, time: Math.max(0, p.time + delta) } : p)));
+    };
 
-    const reset = () =>
+    const reset = () => {
+        track('timer_reset', { mode });
         setPlayers((ps) => ps.map((p, i) => (i === activeIndex ? { ...p, time: mode === 'timer' ? startTime : 0 } : p)));
+    };
 
     return (
         <div className="app">
@@ -161,7 +173,7 @@ function App() {
                 color={active.color || PALETTE[0]}
                 mode={mode}
                 paused={paused}
-                onPass={pass}
+                onPass={() => pass('tap')}
                 onReset={reset}
                 onAdjust={adjust}
             />
@@ -171,15 +183,15 @@ function App() {
                 <button
                     className="settings-button ctl"
                     aria-label={t('settings')}
-                    onClick={() => { smallPlayClick(); setShowSetup(true); }}
+                    onClick={() => { smallPlayClick(); track('setup_open', { started }); setShowSetup(true); }}
                 >
                     <SettingsIcon />
                 </button>
-                <button className="pause-button ctl" onClick={() => { playClick(); setPaused((p) => !p); }}
+                <button className="pause-button ctl" onClick={() => { playClick(); track(paused ? 'resume' : 'pause', { mode }); setPaused((p) => !p); }}
                         aria-label={paused ? t('resume') : t('pause')}>
                     {paused ? '▶' : '❚❚'}
                 </button>
-                <button className="pass-turn-button ctl" onClick={pass}>{t('passTurn')}</button>
+                <button className="pass-turn-button ctl" onClick={() => pass('button')}>{t('passTurn')}</button>
             </div>
 
             {showSetup && (
