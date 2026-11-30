@@ -18,6 +18,7 @@ export async function initAnalytics() {
     try {
         const { FirebaseAnalytics } = await import('@capacitor-firebase/analytics');
         await FirebaseAnalytics.setUserProperty({ key: 'build_env', value: BUILD.env || 'production' });
+        await FirebaseAnalytics.setUserProperty({ key: 'app_version', value: BUILD.version });
         setAnalyticsSink((name, params) => { FirebaseAnalytics.logEvent({ name, params }).catch(() => {}); });
     } catch (e) {
         console.warn('Аналитика не подключилась:', e);
