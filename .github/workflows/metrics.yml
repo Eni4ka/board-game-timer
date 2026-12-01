@@ -21,6 +21,7 @@ jobs:
           ADMOB_CLIENT_ID: ${{ secrets.ADMOB_CLIENT_ID }}
           ADMOB_CLIENT_SECRET: ${{ secrets.ADMOB_CLIENT_SECRET }}
           ADMOB_REFRESH_TOKEN: ${{ secrets.ADMOB_REFRESH_TOKEN }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
         run: node scripts/metrics/collect.mjs > "$RUNNER_TEMP/snapshot.json"
       - name: Show summary
         run: |

@@ -1,0 +1,6 @@
+• Light and dark theme that follows your phone
+• 4 themes: Classic, Warm evening, Neon, Dungeon
+• Tap the screen to pass the turn
+• Clear last-minute and time's up alerts
+• 13 languages
+• Settings are saved, works offline

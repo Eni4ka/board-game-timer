@@ -36,9 +36,9 @@ async function http(url, { method = 'GET', token, body, form } = {}) {
     return text ? JSON.parse(text) : {};
 }
 
-async function serviceAccountToken(scope) {
-    if (!env.METRICS_GCP_SA_KEY) throw new Error('METRICS_GCP_SA_KEY не задан');
-    const key = JSON.parse(env.METRICS_GCP_SA_KEY);
+async function serviceAccountToken(scope, keyJson = env.METRICS_GCP_SA_KEY, keyName = 'METRICS_GCP_SA_KEY') {
+    if (!keyJson) throw new Error(`${keyName} не задан`);
+    const key = JSON.parse(keyJson);
     const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
     const now = Math.floor(Date.now() / 1000);
     const unsigned = `${b64({ alg: 'RS256', typ: 'JWT' })}.${b64({
@@ -311,6 +311,37 @@ async function collectVitals() {
     };
 }
 
+// ---------- Отзывы Google Play ----------
+// API отдаёт отзывы, созданные или изменённые за последнюю неделю — как раз период сводки.
+async function collectReviews() {
+    const token = await serviceAccountToken('https://www.googleapis.com/auth/androidpublisher', env.PLAY_SERVICE_ACCOUNT_JSON, 'PLAY_SERVICE_ACCOUNT_JSON');
+    const reviews = [];
+    let next = '';
+    do {
+        const r = await http(`https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PACKAGE}/reviews?maxResults=100${next ? `&token=${next}` : ''}`, { token });
+        for (const rv of r.reviews ?? []) {
+            const user = rv.comments?.find((c) => c.userComment)?.userComment;
+            const dev = rv.comments?.find((c) => c.developerComment)?.developerComment;
+            if (!user) continue;
+            // Имя автора не сохраняем: в сводке только то, что нужно для работы
+            reviews.push({
+                review_id: rv.reviewId,
+                rating: user.starRating,
+                language: user.reviewerLanguage,
+                text: user.text?.trim(),
+                app_version: user.appVersionName ? `${user.appVersionName} (${user.appVersionCode})` : null,
+                device: user.deviceMetadata?.productName ?? user.device ?? null,
+                android: user.androidOsVersion ?? null,
+                updated: user.lastModified?.seconds ? new Date(+user.lastModified.seconds * 1000).toISOString() : null,
+                replied: !!dev,
+            });
+        }
+        next = r.tokenPagination?.nextPageToken ?? '';
+    } while (next);
+    const avg = reviews.length ? round(reviews.reduce((a, r) => a + (r.rating ?? 0), 0) / reviews.length, 2) : null;
+    return { status: 'ok', count: reviews.length, avg_rating: avg, unanswered: reviews.filter((r) => !r.replied).length, reviews };
+}
+
 // ---------- запуск ----------
 async function safe(fn) {
     try { return await fn(); } catch (e) { return { status: 'error', error: String(e.message ?? e) }; }
@@ -323,6 +354,7 @@ const snapshot = {
         bigquery: await safe(collectBigQuery),
         admob: await safe(collectAdMob),
         play_vitals: await safe(collectVitals),
+        play_reviews: await safe(collectReviews),
         play_store: { status: 'not_configured', note: 'Установки и конверсия страницы: нужен ID бакета массовых отчётов Play Console' },
     },
 };

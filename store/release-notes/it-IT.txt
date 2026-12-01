@@ -1,0 +1,6 @@
+• Tema chiaro e scuro in base al telefono
+• 4 temi: Classico, Serata calda, Neon, Segrete
+• Tocca lo schermo per passare il turno
+• Avvisi chiari per l’ultimo minuto e il tempo scaduto
+• 13 lingue
+• Impostazioni salvate, funziona offline

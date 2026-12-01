@@ -1,0 +1,67 @@
+name: Release to production
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'release — собрать и выпустить; rollout — изменить долю; halt — остановить; resume — продолжить'
+        type: choice
+        options: [release, rollout, halt, resume]
+        default: release
+      percent:
+        description: 'Доля пользователей, % (для release и rollout). Первая версия всегда выходит на 100%.'
+        type: choice
+        options: ['10', '20', '50', '100']
+        default: '20'
+      version_name:
+        description: 'Название версии (для release)'
+        default: '1.1'
+concurrency:
+  group: release-production
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        if: inputs.action == 'release'
+        with: { distribution: temurin, java-version: 21 }
+      - if: inputs.action == 'release'
+        run: npm ci && npm test
+      - name: Restore keystore
+        if: inputs.action == 'release'
+        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/release.jks"
+      # Боевая сборка: без VITE_BUILD_ENV — настоящая реклама, аналитика как production, без блока «О сборке».
+      # versionCode = 10000 + номер запуска — всегда выше тестовых сборок (100 + номер запуска).
+      - name: Build production AAB
+        if: inputs.action == 'release'
+        env:
+          VITE_ADMOB_BANNER_ID: ca-app-pub-6923300523417935/3412305311
+          KEYSTORE_PATH: ${{ runner.temp }}/release.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          VERSION_NAME: ${{ inputs.version_name }}
+        run: |
+          export VERSION_CODE=$((10000 + GITHUB_RUN_NUMBER))
+          echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
+          npm run cap:sync
+          cd android && ./gradlew bundleRelease
+      - name: Release
+        if: inputs.action == 'release'
+        run: node scripts/store/release.mjs release android/app/build/outputs/bundle/release/app-release.aab "$VERSION_CODE" "${{ inputs.version_name }} ($VERSION_CODE)" "${{ inputs.percent }}"
+      - name: Rollout
+        if: inputs.action == 'rollout'
+        run: node scripts/store/release.mjs rollout "${{ inputs.percent }}"
+      - name: Halt or resume
+        if: inputs.action == 'halt' || inputs.action == 'resume'
+        run: node scripts/store/release.mjs "${{ inputs.action }}"
+      - uses: actions/upload-artifact@v4
+        if: inputs.action == 'release'
+        with:
+          name: app-release-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
