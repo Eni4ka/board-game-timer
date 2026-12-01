@@ -1,0 +1,23 @@
+name: Reply to review
+on:
+  workflow_dispatch:
+    inputs:
+      review_id:
+        description: 'review_id из еженедельного отчёта'
+        required: true
+      text:
+        description: 'Текст ответа (до 350 знаков, на языке отзыва)'
+        required: true
+jobs:
+  reply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Reply
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          REVIEW_ID: ${{ inputs.review_id }}
+          REPLY_TEXT: ${{ inputs.text }}
+        run: node scripts/store/reply-review.mjs "$REVIEW_ID" "$REPLY_TEXT"

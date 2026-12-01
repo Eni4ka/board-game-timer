@@ -2,7 +2,7 @@ name: Deploy to Play internal testing
 on:
   push:
     branches: [main]
-    paths-ignore: ['docs/**', 'store/**', '**.md', '.github/workflows/pages.yml', '.github/workflows/android.yml', '.github/workflows/release.yml', '.github/workflows/metrics.yml', 'scripts/metrics/**', '.github/workflows/store-listing.yml', 'scripts/store/**']
+    paths-ignore: ['docs/**', 'store/**', '**.md', '.github/workflows/pages.yml', '.github/workflows/android.yml', '.github/workflows/release.yml', '.github/workflows/metrics.yml', 'scripts/metrics/**', '.github/workflows/store-listing.yml', 'scripts/store/**', '.github/workflows/release-production.yml', '.github/workflows/reply-review.yml']
   workflow_dispatch:
 concurrency:
   group: deploy-internal
