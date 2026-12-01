@@ -7,7 +7,7 @@ if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email || '')) throw new Error('Нужен
 await withEdit(async (t, id) => {
     const body = { contactEmail: email };
     if (website) body.contactWebsite = website;
-    const r = await call(t, `${API}/edits/${id}/details?updateMask=${Object.keys(body).join(',')}`, {
+    const r = await call(t, `${API}/edits/${id}/details`, {
         method: 'PATCH', type: 'application/json', body: JSON.stringify(body),
     });
     console.log(`Почта: ${r.contactEmail ? 'указана' : '—'}; сайт: ${r.contactWebsite || '—'}`);
