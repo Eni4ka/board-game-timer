@@ -1,0 +1,55 @@
+{
+  "generated_at": "2026-12-01T09:06:02.622Z",
+  "period": {
+    "from": "2026-11-24",
+    "to": "2026-11-30"
+  },
+  "sources": {
+    "bigquery": {
+      "status": "no_data",
+      "note": "Датасет analytics_* ещё не создан: выгрузка появляется через сутки после первых событий"
+    },
+    "admob": {
+      "status": "ok",
+      "currency": "USD",
+      "total": {
+        "match_rate": null,
+        "ctr": null,
+        "ecpm_usd": null
+      },
+      "daily": [],
+      "top_countries": []
+    },
+    "play_vitals": {
+      "crash": {
+        "status": "ok",
+        "period": {
+          "from": "2026-11-02",
+          "to": "2026-11-30"
+        },
+        "userPerceivedCrashRate": null,
+        "user_days": 0
+      },
+      "anr": {
+        "status": "ok",
+        "period": {
+          "from": "2026-11-02",
+          "to": "2026-11-30"
+        },
+        "userPerceivedAnrRate": null,
+        "user_days": 0
+      }
+    },
+    "play_reviews": {
+      "status": "ok",
+      "count": 0,
+      "avg_rating": null,
+      "unanswered": 0,
+      "reviews": []
+    },
+    "play_store": {
+      "status": "not_configured",
+      "note": "Установки и конверсия страницы: нужен ID бакета массовых отчётов Play Console"
+    }
+  }
+}
