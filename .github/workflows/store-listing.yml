@@ -5,8 +5,14 @@ on:
       what:
         description: 'status — только посмотреть, что в Google Play; listing — тексты, скриншоты, баннер и иконка; icon — только иконка'
         type: choice
-        options: [status, listing, icon]
+        options: [status, listing, icon, contact]
         default: listing
+      email:
+        description: 'Для contact: почта на странице приложения'
+        default: ''
+      website:
+        description: 'Для contact: сайт (необязательно)'
+        default: 'https://eni4ka.github.io/board-game-timer/'
       languages:
         description: 'Только эти языки через запятую (например ru-RU,en-US); пусто — все'
         default: ''
@@ -22,7 +28,10 @@ jobs:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           WHAT: ${{ inputs.what }}
           LANGS: ${{ inputs.languages }}
+          EMAIL: ${{ inputs.email }}
+          WEBSITE: ${{ inputs.website }}
         run: |
           if [ "$WHAT" = status ]; then node scripts/store/status.mjs
+          elif [ "$WHAT" = contact ]; then node scripts/store/contact.mjs "$EMAIL" "$WEBSITE"
           elif [ "$WHAT" = icon ]; then node scripts/store/upload-icon.mjs store/icon-512.png
           else node scripts/store/upload-listing.mjs "$LANGS"; fi
