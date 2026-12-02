@@ -25,11 +25,17 @@ await withEdit(async (t, id) => {
         const rel = (internal.releases ?? []).find((r) => r.status === 'completed') ?? internal.releases?.[0];
         if (!rel?.versionCodes?.length) throw new Error('Во внутреннем тесте нет сборки');
         const code = rel.versionCodes.map(Number).sort((a, b) => b - a)[0];
+        // Пока приложение ни разу не публиковалось («черновик» в Google Play), API принимает только черновики выпусков:
+        // такой выпуск запускается в Play Console кнопкой «Отправить на проверку» / «Начать развёртывание».
+        const prod = await call(t, `${API}/edits/${id}/tracks/production`).catch(() => ({}));
+        const published = (prod.releases ?? []).some((r) => r.status === 'completed' || r.status === 'inProgress');
+        const status = published ? 'completed' : 'draft';
         const res = await call(t, `${API}/edits/${id}/tracks/alpha`, {
             method: 'PUT', type: 'application/json',
-            body: JSON.stringify({ track: 'alpha', releases: [{ name: `1.0 (${code}) closed test`, versionCodes: [String(code)], status: 'completed', releaseNotes: notes() }] }),
+            body: JSON.stringify({ track: 'alpha', releases: [{ name: `1.0 (${code}) closed test`, versionCodes: [String(code)], status, releaseNotes: notes() }] }),
         });
         console.log(`Закрытый тест: ${(res.releases ?? []).map(describe).join(' | ')}`);
+        if (status === 'draft') console.log('Создан черновик: запустите его в Play Console → «Тестирование» → «Закрытое тестирование».');
         return;
     }
     const track = await call(t, `${API}/edits/${id}/tracks/production`).catch(() => ({ track: 'production', releases: [] }));
