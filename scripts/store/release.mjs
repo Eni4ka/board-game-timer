@@ -3,6 +3,7 @@
 //   node release.mjs release <aab> <versionCode> <versionName> <percent>  — загрузить сборку и выпустить
 //   node release.mjs rollout <percent>                                     — изменить долю (100 = всем)
 //   node release.mjs halt | resume                                          — остановить / продолжить
+//   node release.mjs closed                                                 — последняя сборка внутреннего теста → закрытый тест
 import { readFileSync, readdirSync } from 'node:fs';
 import { API, UPLOAD, call, withEdit } from './play-api.mjs';
 
@@ -17,6 +18,20 @@ const fraction = (p) => {
 const describe = (r) => `${r.name ?? '—'} [${(r.versionCodes ?? []).join(',')}] ${r.status}${r.userFraction ? ` ${Math.round(r.userFraction * 100)}%` : ''}`;
 
 await withEdit(async (t, id) => {
+    if (action === 'closed') {
+        // Закрытый тест (alpha): та же сборка, что во внутреннем тесте — с тестовой рекламой,
+        // чтобы тестировщики не кликали по боевой рекламе. Тестировщики и страны — в Play Console.
+        const internal = await call(t, `${API}/edits/${id}/tracks/internal`);
+        const rel = (internal.releases ?? []).find((r) => r.status === 'completed') ?? internal.releases?.[0];
+        if (!rel?.versionCodes?.length) throw new Error('Во внутреннем тесте нет сборки');
+        const code = rel.versionCodes.map(Number).sort((a, b) => b - a)[0];
+        const res = await call(t, `${API}/edits/${id}/tracks/alpha`, {
+            method: 'PUT', type: 'application/json',
+            body: JSON.stringify({ track: 'alpha', releases: [{ name: `1.0 (${code}) closed test`, versionCodes: [String(code)], status: 'completed', releaseNotes: notes() }] }),
+        });
+        console.log(`Закрытый тест: ${(res.releases ?? []).map(describe).join(' | ')}`);
+        return;
+    }
     const track = await call(t, `${API}/edits/${id}/tracks/production`).catch(() => ({ track: 'production', releases: [] }));
     const releases = track.releases ?? [];
     const live = releases.find((r) => ['inProgress', 'halted'].includes(r.status));
@@ -52,4 +67,4 @@ await withEdit(async (t, id) => {
     });
     console.log(`Стало: ${(res.releases ?? []).map(describe).join(' | ')}`);
 });
-console.log('Изменения отправлены в Google Play. Новые версии проходят проверку Google: обычно от нескольких часов до 1–3 дней.');
+console.log('Изменения сохранены в Google Play. Если они не ушли на проверку автоматически — Play Console → «Обзор публикации» → «Отправить на проверку».');

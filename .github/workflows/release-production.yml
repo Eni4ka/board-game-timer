@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: 'release — собрать и выпустить; rollout — изменить долю; halt — остановить; resume — продолжить'
+        description: 'closed — сборку внутреннего теста в закрытый тест; release — собрать и выпустить в продакшн; rollout — изменить долю; halt — остановить; resume — продолжить'
         type: choice
-        options: [release, rollout, halt, resume]
+        options: [closed, release, rollout, halt, resume]
         default: release
       percent:
         description: 'Доля пользователей, % (для release и rollout). Первая версия всегда выходит на 100%.'
@@ -57,6 +57,9 @@ jobs:
       - name: Rollout
         if: inputs.action == 'rollout'
         run: node scripts/store/release.mjs rollout "${{ inputs.percent }}"
+      - name: Closed test
+        if: inputs.action == 'closed'
+        run: node scripts/store/release.mjs closed
       - name: Halt or resume
         if: inputs.action == 'halt' || inputs.action == 'resume'
         run: node scripts/store/release.mjs "${{ inputs.action }}"
