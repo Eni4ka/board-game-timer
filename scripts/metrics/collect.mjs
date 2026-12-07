@@ -93,7 +93,7 @@ ev AS (
     COALESCE(
       (SELECT value.string_value FROM UNNEST(event_params) WHERE key = 'app_version'),
       (SELECT value.string_value FROM UNNEST(user_properties) WHERE key = 'app_version'),
-      app_info.version) AS ver,
+      app_info.version, 'unknown') AS ver,
     COALESCE((SELECT value.string_value FROM UNNEST(user_properties) WHERE key = 'ui_kit'), 'unknown') AS kit,
     (SELECT value.string_value FROM UNNEST(event_params) WHERE key = 'game_id') AS game_id,
     (SELECT COALESCE(value.int_value, CAST(value.double_value AS INT64)) FROM UNNEST(event_params) WHERE key = 'play_seconds') AS play_seconds,
@@ -111,46 +111,53 @@ ev AS (
 function summarySql(ds) {
     const { from, to } = period;
     const from28 = addDays(to, -27);
+    // Без коррелированных подзапросов: каждый показатель считается отдельным CTE с GROUP BY env и присоединяется по env
     return `
 WITH ${EVENTS_CTE(ds, from28, to)},
 w AS (SELECT * FROM ev WHERE d BETWEEN '${from}' AND '${to}'),
 envs AS (SELECT DISTINCT env FROM w),
+basic AS (
+  SELECT env,
+    COUNT(DISTINCT u) AS wau,
+    COUNTIF(n = 'game_start') AS games_started,
+    COUNTIF(n = 'game_restored') AS games_restored,
+    COUNTIF(n = 'turn_pass' AND method = 'tap') AS turns_tap,
+    COUNTIF(n = 'turn_pass' AND method = 'auto') AS turns_auto,
+    COUNTIF(n = 'pause') AS pauses,
+    COUNTIF(n = 'time_up') AS time_ups,
+    COUNTIF(n = 'ad_impression') AS ad_impressions,
+    SUM(IF(n = 'ad_impression', ad_value, 0)) AS ad_revenue
+  FROM w GROUP BY env),
+mau AS (SELECT env, COUNT(DISTINCT u) AS mau_28d FROM ev GROUP BY env),
 daily AS (SELECT env, d, COUNT(DISTINCT u) AS dau FROM w GROUP BY env, d),
+dailyagg AS (SELECT env, AVG(dau) AS dau_avg, SUM(dau) AS user_days, COUNT(*) AS days_with_data FROM daily GROUP BY env),
 games AS (
   SELECT env, game_id, SUM(play_seconds) AS secs, SUM(turns) AS turns
   FROM w WHERE n = 'game_summary' AND game_id IS NOT NULL GROUP BY env, game_id),
+gamesagg AS (SELECT env, AVG(secs) / 60 AS avg_game_minutes, AVG(turns) AS avg_turns_per_game FROM games GROUP BY env),
 newu AS (SELECT env, u, MIN(d) AS fd FROM w WHERE n = 'first_open' GROUP BY env, u),
+newagg AS (SELECT env, COUNT(*) AS new_users FROM newu GROUP BY env),
 first_game AS (
-  SELECT nu.env, nu.u, ARRAY_AGG(STRUCT(g.ssl, g.game_id, g.d) ORDER BY g.ts LIMIT 1)[OFFSET(0)] AS fg
+  SELECT nu.env, nu.u, ARRAY_AGG(STRUCT(g.ssl AS ssl, g.game_id AS game_id) ORDER BY g.ts LIMIT 1)[OFFSET(0)] AS fg
   FROM newu nu JOIN w g ON g.u = nu.u AND g.n = 'game_start' AND g.d BETWEEN nu.fd AND DATE_ADD(nu.fd, INTERVAL 1 DAY)
   GROUP BY nu.env, nu.u),
+fgagg AS (
+  SELECT env, COUNT(*) AS new_users_with_game, APPROX_QUANTILES(fg.ssl, 2)[OFFSET(1)] AS median_seconds_to_first_game
+  FROM first_game GROUP BY env),
 first_game_len AS (
-  SELECT fg.env, fg.u, SUM(w.play_seconds) AS secs, SUM(w.turns) AS turns
-  FROM first_game fg JOIN w ON w.n = 'game_summary' AND w.game_id = fg.fg.game_id
-  GROUP BY fg.env, fg.u)
-SELECT
-  e.env,
-  (SELECT COUNT(DISTINCT u) FROM w WHERE w.env = e.env) AS wau,
-  (SELECT COUNT(DISTINCT u) FROM ev WHERE ev.env = e.env) AS mau_28d,
-  (SELECT AVG(dau) FROM daily WHERE daily.env = e.env) AS dau_avg,
-  (SELECT SUM(dau) FROM daily WHERE daily.env = e.env) AS user_days,
-  (SELECT COUNT(DISTINCT d) FROM daily WHERE daily.env = e.env) AS days_with_data,
-  (SELECT COUNT(*) FROM newu WHERE newu.env = e.env) AS new_users,
-  (SELECT COUNTIF(n = 'game_start') FROM w WHERE w.env = e.env) AS games_started,
-  (SELECT COUNTIF(n = 'game_restored') FROM w WHERE w.env = e.env) AS games_restored,
-  (SELECT AVG(secs) / 60 FROM games WHERE games.env = e.env) AS avg_game_minutes,
-  (SELECT AVG(turns) FROM games WHERE games.env = e.env) AS avg_turns_per_game,
-  (SELECT COUNT(*) FROM first_game WHERE first_game.env = e.env) AS new_users_with_game,
-  (SELECT APPROX_QUANTILES(fg.ssl, 2)[OFFSET(1)] FROM first_game WHERE first_game.env = e.env) AS median_seconds_to_first_game,
-  (SELECT COUNTIF(secs >= 300 OR turns >= 10) FROM first_game_len WHERE first_game_len.env = e.env) AS first_games_real,
-  (SELECT COUNTIF(n = 'turn_pass' AND method = 'tap') FROM w WHERE w.env = e.env) AS turns_tap,
-  (SELECT COUNTIF(n = 'turn_pass' AND method = 'button') FROM w WHERE w.env = e.env) AS turns_button,
-  (SELECT COUNTIF(n = 'turn_pass' AND method = 'auto') FROM w WHERE w.env = e.env) AS turns_auto,
-  (SELECT COUNTIF(n = 'pause') FROM w WHERE w.env = e.env) AS pauses,
-  (SELECT COUNTIF(n = 'time_up') FROM w WHERE w.env = e.env) AS time_ups,
-  (SELECT COUNTIF(n = 'ad_impression') FROM w WHERE w.env = e.env) AS ad_impressions,
-  (SELECT SUM(ad_value) FROM w WHERE w.env = e.env AND n = 'ad_impression') AS ad_revenue
-FROM envs e
+  SELECT f.env, f.u, SUM(w.play_seconds) AS secs, SUM(w.turns) AS turns
+  FROM first_game f JOIN w ON w.n = 'game_summary' AND w.game_id = f.fg.game_id
+  GROUP BY f.env, f.u),
+fglagg AS (SELECT env, COUNTIF(secs >= 300 OR turns >= 10) AS first_games_real FROM first_game_len GROUP BY env)
+SELECT *
+FROM envs
+LEFT JOIN basic USING (env)
+LEFT JOIN mau USING (env)
+LEFT JOIN dailyagg USING (env)
+LEFT JOIN gamesagg USING (env)
+LEFT JOIN newagg USING (env)
+LEFT JOIN fgagg USING (env)
+LEFT JOIN fglagg USING (env)
 ORDER BY env`;
 }
 
@@ -184,33 +191,32 @@ function byVersionSql(ds) {
     return `
 WITH ${EVENTS_CTE(ds, addDays(to, -27), to)},
 games AS (SELECT env, ver, game_id, SUM(play_seconds) AS secs, SUM(turns) AS turns
-          FROM ev WHERE n = 'game_summary' AND game_id IS NOT NULL GROUP BY env, ver, game_id)
-SELECT e.env, e.ver,
-  COUNT(DISTINCT e.u) AS users,
-  COUNT(DISTINCT CONCAT(e.u, CAST(e.d AS STRING))) AS user_days,
-  COUNTIF(e.n = 'game_start') AS games_started,
-  ANY_VALUE((SELECT AVG(secs) / 60 FROM games g WHERE g.env = e.env AND g.ver = e.ver)) AS avg_game_minutes,
-  ANY_VALUE((SELECT AVG(turns) FROM games g WHERE g.env = e.env AND g.ver = e.ver)) AS avg_turns_per_game,
-  COUNTIF(e.n = 'ad_impression') AS ad_impressions,
-  SUM(IF(e.n = 'ad_impression', e.ad_value, 0)) AS ad_revenue
-FROM ev e GROUP BY e.env, e.ver ORDER BY e.env, e.ver`;
+          FROM ev WHERE n = 'game_summary' AND game_id IS NOT NULL GROUP BY env, ver, game_id),
+g AS (SELECT env, ver, AVG(secs) / 60 AS avg_game_minutes, AVG(turns) AS avg_turns_per_game FROM games GROUP BY env, ver),
+b AS (
+  SELECT env, ver,
+    COUNT(DISTINCT u) AS users,
+    COUNT(DISTINCT CONCAT(u, CAST(d AS STRING))) AS user_days,
+    COUNTIF(n = 'game_start') AS games_started,
+    COUNTIF(n = 'ad_impression') AS ad_impressions,
+    SUM(IF(n = 'ad_impression', ad_value, 0)) AS ad_revenue
+  FROM ev GROUP BY env, ver)
+SELECT * FROM b LEFT JOIN g USING (env, ver) ORDER BY env, ver`;
 }
 
 function byKitSql(ds) {
     const { from, to } = period;
     return `
 WITH ${EVENTS_CTE(ds, from, to)},
-games AS (SELECT env, kit, game_id, SUM(play_seconds) AS secs, SUM(turns) AS turns
+games AS (SELECT env, kit, game_id, SUM(play_seconds) AS secs
           FROM ev WHERE n = 'game_summary' AND game_id IS NOT NULL GROUP BY env, kit, game_id),
+g AS (SELECT env, kit, AVG(secs) / 60 AS avg_game_minutes FROM games GROUP BY env, kit),
 starts AS (SELECT env, kit, game_id, ANY_VALUE(mode) AS mode, ANY_VALUE(players) AS players
-           FROM ev WHERE n = 'game_start' GROUP BY env, kit, game_id)
-SELECT e.env, e.kit,
-  COUNT(DISTINCT e.u) AS users,
-  COUNTIF(e.n = 'game_start') AS games_started,
-  ANY_VALUE((SELECT AVG(secs) / 60 FROM games g WHERE g.env = e.env AND g.kit = e.kit)) AS avg_game_minutes,
-  ANY_VALUE((SELECT AVG(players) FROM starts s WHERE s.env = e.env AND s.kit = e.kit)) AS avg_players,
-  ANY_VALUE((SELECT COUNTIF(mode = 'timer') / NULLIF(COUNT(*), 0) FROM starts s WHERE s.env = e.env AND s.kit = e.kit)) AS timer_mode_share
-FROM ev e GROUP BY e.env, e.kit ORDER BY e.env, users DESC`;
+           FROM ev WHERE n = 'game_start' GROUP BY env, kit, game_id),
+st AS (SELECT env, kit, AVG(players) AS avg_players, SAFE_DIVIDE(COUNTIF(mode = 'timer'), COUNT(*)) AS timer_mode_share
+       FROM starts GROUP BY env, kit),
+b AS (SELECT env, kit, COUNT(DISTINCT u) AS users, COUNTIF(n = 'game_start') AS games_started FROM ev GROUP BY env, kit)
+SELECT * FROM b LEFT JOIN g USING (env, kit) LEFT JOIN st USING (env, kit) ORDER BY env, users DESC`;
 }
 
 async function collectBigQuery() {
