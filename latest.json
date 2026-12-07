@@ -1,13 +1,281 @@
 {
-  "generated_at": "2026-12-07T09:04:35.539Z",
+  "generated_at": "2026-12-07T09:06:12.630Z",
   "period": {
     "from": "2026-11-30",
     "to": "2026-12-06"
   },
   "sources": {
     "bigquery": {
-      "status": "error",
-      "error": "POST https://bigquery.googleapis.com/bigquery/v2/projects/board-game-timer-6194f/queries → 400: {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"Correlated subqueries that reference other tables are not supported unless they can be de-correlated, such as by transforming them into an efficient JOIN.\",\n    \"errors\": [\n      {\n        \"message\": \"Correlated subqueries that reference other tables are not supported unless they can be de-correlated, such as by transforming them into an efficient JOIN.\",\n        \"domain\": \"global\",\n        \"reason\": \"invalidQuery\",\n        \"location\": \"q\",\n       "
+      "status": "ok",
+      "dataset": "analytics_566279773",
+      "summary": [
+        {
+          "env": "internal",
+          "wau": 14,
+          "games_started": 34,
+          "games_restored": 0,
+          "turns_tap": 98,
+          "turns_auto": 0,
+          "pauses": 20,
+          "time_ups": 0,
+          "ad_impressions": 0,
+          "ad_revenue": 0,
+          "mau_28d": 14,
+          "dau_avg": 3.75,
+          "user_days": 15,
+          "days_with_data": 4,
+          "avg_game_minutes": 0.7119,
+          "avg_turns_per_game": 4.4286,
+          "new_users": null,
+          "new_users_with_game": null,
+          "median_seconds_to_first_game": null,
+          "first_games_real": null,
+          "games_per_wau": 2.4286,
+          "activation_rate": null,
+          "first_game_real_rate": null,
+          "wau_mau": 1,
+          "ad_impressions_per_dau": 0,
+          "arpdau": 0
+        },
+        {
+          "env": "unknown",
+          "wau": 44,
+          "games_started": 0,
+          "games_restored": 0,
+          "turns_tap": 0,
+          "turns_auto": 0,
+          "pauses": 0,
+          "time_ups": 0,
+          "ad_impressions": 0,
+          "ad_revenue": 0,
+          "mau_28d": 44,
+          "dau_avg": 11,
+          "user_days": 44,
+          "days_with_data": 4,
+          "avg_game_minutes": null,
+          "avg_turns_per_game": null,
+          "new_users": 44,
+          "new_users_with_game": 13,
+          "median_seconds_to_first_game": 85,
+          "first_games_real": 1,
+          "games_per_wau": 0,
+          "activation_rate": 0.2955,
+          "first_game_real_rate": 0.0769,
+          "wau_mau": 1,
+          "ad_impressions_per_dau": 0,
+          "arpdau": 0
+        }
+      ],
+      "retention": [
+        {
+          "env": "unknown",
+          "d1_cohort": 44,
+          "d1_returned": 0,
+          "d7_cohort": 0,
+          "d7_returned": 0,
+          "d30_cohort": 0,
+          "d30_returned": 0,
+          "w1_cohort": 0,
+          "w1_returned": 0,
+          "w4_cohort": 0,
+          "w4_returned": 0,
+          "d1_rate": 0,
+          "d7_rate": null,
+          "d30_rate": null,
+          "w1_rate": null,
+          "w4_rate": null
+        }
+      ],
+      "by_version_28d": [
+        {
+          "env": "internal",
+          "ver": "1.0",
+          "users": 1,
+          "user_days": 1,
+          "games_started": 0,
+          "ad_impressions": 0,
+          "ad_revenue": 0,
+          "avg_game_minutes": null,
+          "avg_turns_per_game": null
+        },
+        {
+          "env": "internal",
+          "ver": "1.0 (107)",
+          "users": 2,
+          "user_days": 2,
+          "games_started": 2,
+          "ad_impressions": 0,
+          "ad_revenue": 0,
+          "avg_game_minutes": 0.05,
+          "avg_turns_per_game": 9
+        },
+        {
+          "env": "internal",
+          "ver": "1.0 (108)",
+          "users": 2,
+          "user_days": 2,
+          "games_started": 6,
+          "ad_impressions": 0,
+          "ad_revenue": 0,
+          "avg_game_minutes": 0.2125,
+          "avg_turns_per_game": 3.25
+        },
+        {
+          "env": "internal",
+          "ver": "1.0 (109)",
+          "users": 2,
+          "user_days": 2,
+          "games_started": 5,
+          "ad_impressions": 0,
+          "ad_revenue": 0,
+          "avg_game_minutes": 0.3667,
+          "avg_turns_per_game": 0.75
+        },
+        {
+          "env": "internal",
+          "ver": "1.0 (110)",
+          "users": 1,
+          "user_days": 1,
+          "games_started": 2,
+          "ad_impressions": 0,
+          "ad_revenue": 0,
+          "avg_game_minutes": 1.7167,
+          "avg_turns_per_game": 1
+        },
+        {
+          "env": "internal",
+          "ver": "1.0 (111)",
+          "users": 2,
+          "user_days": 2,
+          "games_started": 4,
+          "ad_impressions": 0,
+          "ad_revenue": 0,
+          "avg_game_minutes": 0.3889,
+          "avg_turns_per_game": 11.6667
+        },
+        {
+          "env": "internal",
+          "ver": "1.0 (112)",
+          "users": 1,
+          "user_days": 1,
+          "games_started": 3,
+          "ad_impressions": 0,
+          "ad_revenue": 0,
+          "avg_game_minutes": 1.95,
+          "avg_turns_per_game": 1
+        },
+        {
+          "env": "internal",
+          "ver": "1.0 (113)",
+          "users": 2,
+          "user_days": 3,
+          "games_started": 3,
+          "ad_impressions": 0,
+          "ad_revenue": 0,
+          "avg_game_minutes": 0.9917,
+          "avg_turns_per_game": 0.5
+        },
+        {
+          "env": "internal",
+          "ver": "1.0 (114)",
+          "users": 1,
+          "user_days": 1,
+          "games_started": 2,
+          "ad_impressions": 0,
+          "ad_revenue": 0,
+          "avg_game_minutes": 1.1833,
+          "avg_turns_per_game": 1
+        },
+        {
+          "env": "internal",
+          "ver": "1.0 (115)",
+          "users": 1,
+          "user_days": 1,
+          "games_started": 3,
+          "ad_impressions": 0,
+          "ad_revenue": 0,
+          "avg_game_minutes": 0.825,
+          "avg_turns_per_game": 0.5
+        },
+        {
+          "env": "internal",
+          "ver": "1.0 (116)",
+          "users": 4,
+          "user_days": 4,
+          "games_started": 4,
+          "ad_impressions": 0,
+          "ad_revenue": 0,
+          "avg_game_minutes": 0.7333,
+          "avg_turns_per_game": 7
+        },
+        {
+          "env": "unknown",
+          "ver": "1.0",
+          "users": 44,
+          "user_days": 44,
+          "games_started": 0,
+          "ad_impressions": 0,
+          "ad_revenue": 0,
+          "avg_game_minutes": null,
+          "avg_turns_per_game": null
+        }
+      ],
+      "by_kit_7d": [
+        {
+          "env": "internal",
+          "kit": "classic",
+          "users": 12,
+          "games_started": 19,
+          "avg_game_minutes": 0.8738,
+          "avg_players": 2.5789,
+          "timer_mode_share": 0.6842
+        },
+        {
+          "env": "internal",
+          "kit": "warm-evening",
+          "users": 11,
+          "games_started": 5,
+          "avg_game_minutes": 1.0111,
+          "avg_players": 2.2,
+          "timer_mode_share": 0.2
+        },
+        {
+          "env": "internal",
+          "kit": "neon",
+          "users": 11,
+          "games_started": 3,
+          "avg_game_minutes": 0.1042,
+          "avg_players": 2.6667,
+          "timer_mode_share": 1
+        },
+        {
+          "env": "internal",
+          "kit": "dungeon",
+          "users": 11,
+          "games_started": 5,
+          "avg_game_minutes": 0.575,
+          "avg_players": 2.2,
+          "timer_mode_share": 0.6
+        },
+        {
+          "env": "internal",
+          "kit": "unknown",
+          "users": 3,
+          "games_started": 2,
+          "avg_game_minutes": 0.05,
+          "avg_players": 2,
+          "timer_mode_share": 1
+        },
+        {
+          "env": "unknown",
+          "kit": "unknown",
+          "users": 44,
+          "games_started": 0,
+          "avg_game_minutes": null,
+          "avg_players": null,
+          "timer_mode_share": null
+        }
+      ]
     },
     "admob": {
       "status": "ok",
