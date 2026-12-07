@@ -2,6 +2,7 @@ name: Weekly metrics
 on:
   schedule:
     - cron: '23 4 * * 1'   # понедельник, 04:23 UTC
+    - cron: '47 6 * * 1'   # резервный запуск: GitHub иногда пропускает запуски по расписанию
   workflow_dispatch:
 permissions:
   contents: write
