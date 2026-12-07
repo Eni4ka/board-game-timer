@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-01T09:06:02.622Z",
+  "generated_at": "2026-12-07T09:04:35.539Z",
   "period": {
-    "from": "2026-11-24",
-    "to": "2026-11-30"
+    "from": "2026-11-30",
+    "to": "2026-12-06"
   },
   "sources": {
     "bigquery": {
-      "status": "no_data",
-      "note": "Датасет analytics_* ещё не создан: выгрузка появляется через сутки после первых событий"
+      "status": "error",
+      "error": "POST https://bigquery.googleapis.com/bigquery/v2/projects/board-game-timer-6194f/queries → 400: {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"Correlated subqueries that reference other tables are not supported unless they can be de-correlated, such as by transforming them into an efficient JOIN.\",\n    \"errors\": [\n      {\n        \"message\": \"Correlated subqueries that reference other tables are not supported unless they can be de-correlated, such as by transforming them into an efficient JOIN.\",\n        \"domain\": \"global\",\n        \"reason\": \"invalidQuery\",\n        \"location\": \"q\",\n       "
     },
     "admob": {
       "status": "ok",
@@ -24,8 +24,8 @@
       "crash": {
         "status": "ok",
         "period": {
-          "from": "2026-11-02",
-          "to": "2026-11-30"
+          "from": "2026-11-08",
+          "to": "2026-12-06"
         },
         "userPerceivedCrashRate": null,
         "user_days": 0
@@ -33,8 +33,8 @@
       "anr": {
         "status": "ok",
         "period": {
-          "from": "2026-11-02",
-          "to": "2026-11-30"
+          "from": "2026-11-08",
+          "to": "2026-12-06"
         },
         "userPerceivedAnrRate": null,
         "user_days": 0
