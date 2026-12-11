@@ -206,6 +206,15 @@ describe('валидация и новые возможности', () => {
     tick(61);
     expect(screen.getByText('Время вышло!')).toBeInTheDocument();
   });
+  it('автопередача срабатывает и при обычном ходе времени (перерисовка каждые 250 мс)', () => {
+    fireEvent.click(screen.getByText('Таймер').closest('button')!);
+    fireEvent.change(screen.getByLabelText('мин'), { target: { value: '0' } });
+    fireEvent.change(screen.getByLabelText('сек'), { target: { value: '10' } });
+    fireEvent.click(screen.getByLabelText(/Передавать ход автоматически/));
+    startDefault();
+    for (let i = 0; i < 52; i++) act(() => { vi.advanceTimersByTime(250); });
+    expect(activeName()).toBe('Игрок 2');
+  });
   it('автопередача хода при окончании времени', () => {
     fireEvent.click(screen.getByText('Таймер').closest('button')!);
     fireEvent.change(screen.getByLabelText('мин'), { target: { value: '0' } });

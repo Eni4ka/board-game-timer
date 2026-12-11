@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "cap:sync": "vite build && cap sync android",
-    "store:graphics": "vite build && node scripts/store/screenshots.cjs dist store/graphics"
+    "store:graphics": "vite build && node scripts/store/screenshots.cjs dist store/graphics",
+    "qa:personas": "vite build && node scripts/qa/run.cjs"
   },
   "dependencies": {
     "@capacitor-community/admob": "^8.4.2",

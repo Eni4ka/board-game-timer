@@ -54,13 +54,16 @@ function App() {
             if (secs < 1) return;
             acc -= secs * 1000;
             playTick(secs);
-            setPlayers((ps) =>
-                ps.map((p, i) =>
+            // Если время не изменилось (таймер уже на нуле), состояние не трогаем: иначе сбрасывается автопередача хода
+            setPlayers((ps) => {
+                const cur = ps[activeIndex];
+                if (!cur || (mode === 'timer' && cur.time === 0)) return ps;
+                return ps.map((p, i) =>
                     i !== activeIndex
                         ? p
                         : { ...p, time: mode === 'timer' ? Math.max(0, p.time - secs) : p.time + secs }
-                )
-            );
+                );
+            });
         }, 250);
         return () => clearInterval(id);
     }, [running, activeIndex, mode]);
