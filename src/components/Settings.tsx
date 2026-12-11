@@ -200,6 +200,7 @@ const Settings = ({ players, mode, startTime, autoPass, canContinue, kitId, onKi
                                 max={600}
                                 value={mins}
                                 onChange={(e) => setMins(digits(e.target.value))}
+                                onFocus={(e) => e.target.select()}
                                 onBlur={normalize}
                             />
                             <span>{t('minutesShort')}</span>
@@ -212,6 +213,7 @@ const Settings = ({ players, mode, startTime, autoPass, canContinue, kitId, onKi
                                 max={59}
                                 value={secs}
                                 onChange={(e) => setSecs(digits(e.target.value))}
+                                onFocus={(e) => e.target.select()}
                                 onBlur={normalize}
                             />
                             <span>{t('seconds')}</span>
