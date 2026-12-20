@@ -47,6 +47,13 @@ const ko: Partial<Dict> = {
   kitWarmEvening: "따뜻한 저녁",
   kitNeon: "네온",
   kitDungeon: "던전",
+  voiceTitle: "음성 알림",
+  voiceOff: "끔",
+  voiceFemale: "여성",
+  voiceMale: "남성",
+  voice5min: "5분 남았습니다",
+  voice2min: "2분 남았습니다",
+  voice30sec: "30초 남았습니다",
 };
 
 export default ko;

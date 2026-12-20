@@ -47,6 +47,13 @@ const pt: Partial<Dict> = {
   kitWarmEvening: "Noite aconchegante",
   kitNeon: "Neon",
   kitDungeon: "Masmorra",
+  voiceTitle: "Avisos de voz",
+  voiceOff: "Desligado",
+  voiceFemale: "Feminina",
+  voiceMale: "Masculina",
+  voice5min: "Faltam cinco minutos",
+  voice2min: "Faltam dois minutos",
+  voice30sec: "Faltam trinta segundos",
 };
 
 export default pt;

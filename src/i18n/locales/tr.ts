@@ -47,6 +47,13 @@ const tr: Partial<Dict> = {
   kitWarmEvening: "Sıcak akşam",
   kitNeon: "Neon",
   kitDungeon: "Zindan",
+  voiceTitle: "Sesli uyarılar",
+  voiceOff: "Kapalı",
+  voiceFemale: "Kadın",
+  voiceMale: "Erkek",
+  voice5min: "Beş dakika kaldı",
+  voice2min: "İki dakika kaldı",
+  voice30sec: "Otuz saniye kaldı",
 };
 
 export default tr;

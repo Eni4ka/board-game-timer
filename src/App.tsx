@@ -9,6 +9,7 @@ import { playClick, smallPlayClick } from './utils/sound';
 import { applyKit, kitById, loadKitId, remapColor, saveKitId } from './theme/kits';
 import { t, defaultNameIndex, loadLangPref, setLangPref, lang, type LangPref } from './i18n';
 import { loadState, saveState } from './utils/storage';
+import { crossedAlert, loadVoice, saveVoice, speak, speakAlert, type VoiceChoice } from './utils/voice';
 import { track, flushGame, gameStarted, gameRestored, turnPassed, playTick, setKitProperty } from './utils/analytics';
 
 const defaultPlayers = (palette: string[]): Player[] => [
@@ -31,6 +32,7 @@ function App() {
     const [mode, setMode] = useState<'stopwatch' | 'timer'>(saved?.mode ?? 'stopwatch');
     const [startTime, setStartTime] = useState(saved?.startTime ?? 300);
     const [autoPass, setAutoPass] = useState(saved?.autoPass ?? false);
+    const [voice, setVoice] = useState<VoiceChoice>(loadVoice);
 
     const running = !paused && !showSetup;
 
@@ -127,6 +129,23 @@ function App() {
         }
         if (activeTime > 0) finishPlayed.current = false;
     }, [activeTime, running, mode, autoPass, n]);
+
+    // Голосовые предупреждения: за 5 минут, 2 минуты и 30 секунд до конца времени
+    const prevTime = useRef<{ idx: number; time: number }>({ idx: activeIndex, time: activeTime });
+    useEffect(() => {
+        const p = prevTime.current;
+        prevTime.current = { idx: activeIndex, time: activeTime };
+        if (!(mode === 'timer' && running) || p.idx !== activeIndex) return;
+        const a = crossedAlert(p.time, activeTime);
+        if (a) speakAlert(a.key, voice);
+    }, [activeTime, activeIndex, running, mode, voice]);
+
+    const changeVoice = (v: VoiceChoice) => {
+        setVoice(v);
+        saveVoice(v);
+        track('voice_change', { voice: v });
+        if (v !== 'off') speak(t('voice5min'), v); // короткий пример выбранного голоса
+    };
 
     // Новый ход — сигнал об окончании времени может сработать снова
     useEffect(() => { finishPlayed.current = false; }, [activeIndex]);
@@ -237,6 +256,8 @@ function App() {
                         onKitChange={changeKit}
                         langPref={langPref}
                         onLangChange={changeLang}
+                        voice={voice}
+                        onVoiceChange={changeVoice}
                         onStart={startGame}
                         onClose={() => setShowSetup(false)}
                     />

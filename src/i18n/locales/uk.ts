@@ -47,6 +47,13 @@ const uk: Partial<Dict> = {
   kitWarmEvening: "Теплий вечір",
   kitNeon: "Неон",
   kitDungeon: "Підземелля",
+  voiceTitle: "Голосові підказки",
+  voiceOff: "Вимк.",
+  voiceFemale: "Жіночий",
+  voiceMale: "Чоловічий",
+  voice5min: "Залишилося п'ять хвилин",
+  voice2min: "Залишилося дві хвилини",
+  voice30sec: "Залишилося тридцять секунд",
 };
 
 export default uk;
