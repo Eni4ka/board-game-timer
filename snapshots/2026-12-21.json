@@ -1,0 +1,233 @@
+{
+  "generated_at": "2026-12-21T12:03:40.440Z",
+  "period": {
+    "from": "2026-12-14",
+    "to": "2026-12-20"
+  },
+  "sources": {
+    "bigquery": {
+      "status": "ok",
+      "dataset": "analytics_566279773",
+      "summary": [],
+      "retention": [
+        {
+          "env": "unknown",
+          "d1_cohort": 53,
+          "d1_returned": 0,
+          "d7_cohort": 53,
+          "d7_returned": 1,
+          "d30_cohort": 0,
+          "d30_returned": 0,
+          "w1_cohort": 48,
+          "w1_returned": 1,
+          "w4_cohort": 0,
+          "w4_returned": 0,
+          "d1_rate": 0,
+          "d7_rate": 0.0189,
+          "d30_rate": null,
+          "w1_rate": 0.0208,
+          "w4_rate": null
+        }
+      ],
+      "by_version_28d": [
+        {
+          "env": "internal",
+          "ver": "1.0",
+          "users": 1,
+          "user_days": 1,
+          "games_started": 0,
+          "ad_impressions": 0,
+          "ad_revenue": 0,
+          "avg_game_minutes": null,
+          "avg_turns_per_game": null
+        },
+        {
+          "env": "internal",
+          "ver": "1.0 (107)",
+          "users": 2,
+          "user_days": 2,
+          "games_started": 2,
+          "ad_impressions": 0,
+          "ad_revenue": 0,
+          "avg_game_minutes": 0.05,
+          "avg_turns_per_game": 9
+        },
+        {
+          "env": "internal",
+          "ver": "1.0 (108)",
+          "users": 2,
+          "user_days": 2,
+          "games_started": 6,
+          "ad_impressions": 0,
+          "ad_revenue": 0,
+          "avg_game_minutes": 0.2125,
+          "avg_turns_per_game": 3.25
+        },
+        {
+          "env": "internal",
+          "ver": "1.0 (109)",
+          "users": 2,
+          "user_days": 2,
+          "games_started": 5,
+          "ad_impressions": 0,
+          "ad_revenue": 0,
+          "avg_game_minutes": 0.3667,
+          "avg_turns_per_game": 0.75
+        },
+        {
+          "env": "internal",
+          "ver": "1.0 (110)",
+          "users": 1,
+          "user_days": 1,
+          "games_started": 2,
+          "ad_impressions": 0,
+          "ad_revenue": 0,
+          "avg_game_minutes": 1.7167,
+          "avg_turns_per_game": 1
+        },
+        {
+          "env": "internal",
+          "ver": "1.0 (111)",
+          "users": 2,
+          "user_days": 2,
+          "games_started": 4,
+          "ad_impressions": 0,
+          "ad_revenue": 0,
+          "avg_game_minutes": 0.3889,
+          "avg_turns_per_game": 11.6667
+        },
+        {
+          "env": "internal",
+          "ver": "1.0 (112)",
+          "users": 1,
+          "user_days": 1,
+          "games_started": 3,
+          "ad_impressions": 0,
+          "ad_revenue": 0,
+          "avg_game_minutes": 1.95,
+          "avg_turns_per_game": 1
+        },
+        {
+          "env": "internal",
+          "ver": "1.0 (113)",
+          "users": 2,
+          "user_days": 3,
+          "games_started": 3,
+          "ad_impressions": 0,
+          "ad_revenue": 0,
+          "avg_game_minutes": 0.9917,
+          "avg_turns_per_game": 0.5
+        },
+        {
+          "env": "internal",
+          "ver": "1.0 (114)",
+          "users": 1,
+          "user_days": 1,
+          "games_started": 2,
+          "ad_impressions": 0,
+          "ad_revenue": 0,
+          "avg_game_minutes": 1.1833,
+          "avg_turns_per_game": 1
+        },
+        {
+          "env": "internal",
+          "ver": "1.0 (115)",
+          "users": 1,
+          "user_days": 1,
+          "games_started": 3,
+          "ad_impressions": 0,
+          "ad_revenue": 0,
+          "avg_game_minutes": 0.825,
+          "avg_turns_per_game": 0.5
+        },
+        {
+          "env": "internal",
+          "ver": "1.0 (116)",
+          "users": 5,
+          "user_days": 8,
+          "games_started": 6,
+          "ad_impressions": 0,
+          "ad_revenue": 0,
+          "avg_game_minutes": 0.5167,
+          "avg_turns_per_game": 8.5
+        },
+        {
+          "env": "internal",
+          "ver": "1.0 (117)",
+          "users": 1,
+          "user_days": 1,
+          "games_started": 3,
+          "ad_impressions": 0,
+          "ad_revenue": 0,
+          "avg_game_minutes": 0.9833,
+          "avg_turns_per_game": 1
+        },
+        {
+          "env": "internal",
+          "ver": "1.0 (118)",
+          "users": 2,
+          "user_days": 2,
+          "games_started": 4,
+          "ad_impressions": 0,
+          "ad_revenue": 0,
+          "avg_game_minutes": 0.9,
+          "avg_turns_per_game": 3
+        },
+        {
+          "env": "unknown",
+          "ver": "1.0",
+          "users": 53,
+          "user_days": 53,
+          "games_started": 0,
+          "ad_impressions": 0,
+          "ad_revenue": 0,
+          "avg_game_minutes": null,
+          "avg_turns_per_game": null
+        }
+      ],
+      "by_kit_7d": []
+    },
+    "admob": {
+      "status": "ok",
+      "currency": "USD",
+      "total": {
+        "match_rate": null,
+        "ctr": null,
+        "ecpm_usd": null
+      },
+      "daily": [],
+      "top_countries": []
+    },
+    "play_vitals": {
+      "crash": {
+        "status": "ok",
+        "period": {
+          "from": "2026-11-22",
+          "to": "2026-12-20"
+        },
+        "userPerceivedCrashRate": null,
+        "user_days": 0
+      },
+      "anr": {
+        "status": "ok",
+        "period": {
+          "from": "2026-11-22",
+          "to": "2026-12-20"
+        },
+        "userPerceivedAnrRate": null,
+        "user_days": 0
+      }
+    },
+    "play_reviews": {
+      "status": "ok",
+      "count": 0,
+      "avg_rating": null,
+      "unanswered": 0,
+      "reviews": []
+    },
+    "play_store": {
+      "status": "not_configured",
+      "note": "Установки и конверсия страницы: нужен ID бакета массовых отчётов Play Console"
+    }
+  }
+}
