@@ -1,3 +1,5 @@
+import { Capacitor } from '@capacitor/core';
+import { TextToSpeech } from '@capacitor-community/text-to-speech';
 import { lang, t } from '../i18n';
 
 export type VoiceChoice = 'off' | 'female' | 'male';
@@ -19,35 +21,52 @@ export const saveVoice = (v: VoiceChoice) => { try { localStorage.setItem(KEY, v
 export const crossedAlert = (from: number, to: number) =>
     VOICE_ALERTS.find((a) => from > a.at && to <= a.at && to > 0);
 
+// У голосов Google TTS пол указан в имени: «en-us-x-sfg#female_1-local», «ru-ru-x-dfc#male_2-local»
 const FEMALE_HINT = /female|woman|femme|mujer|frau|donna|kobiet|kadın|жен|女|여/i;
-const MALE_HINT = /\bmale\b|\bman\b|homme|hombre|männ|uomo|mężczyzn|erkek|муж|男|남/i;
-// Типичные кодовые имена мужских голосов Google TTS на Android (en-us-x-iom и др.) в расчёт не берём: они не документированы.
+const MALE_HINT = /(^|[^a-z])male|(^|[^a-z])man([^a-z]|$)|homme|hombre|männ|uomo|mężczyzn|erkek|муж|男|남/i;
 
-const pickVoice = (voices: SpeechSynthesisVoice[], l: string, choice: 'female' | 'male') => {
-    const same = voices.filter((v) => v.lang.toLowerCase().replace('_', '-').startsWith(l));
-    const pool = same.length ? same : voices;
+type V = { name: string; lang: string; localService?: boolean };
+
+const pickIndex = (voices: V[], l: string, choice: 'female' | 'male') => {
+    const norm = (v: V) => v.lang.toLowerCase().replace('_', '-');
+    const same = voices.map((v, i) => ({ v, i })).filter(({ v }) => norm(v).startsWith(l));
+    if (!same.length) return -1;
     const want = choice === 'female' ? FEMALE_HINT : MALE_HINT;
     const other = choice === 'female' ? MALE_HINT : FEMALE_HINT;
-    return pool.find((v) => want.test(v.name) && !other.test(v.name)) ?? pool.find((v) => v.localService && !other.test(v.name)) ?? pool[0];
+    const local = same.filter(({ v }) => v.localService !== false);
+    const pool = local.length ? local : same;
+    return (pool.find(({ v }) => want.test(v.name) && !other.test(v.name)) ?? pool.find(({ v }) => !other.test(v.name)) ?? pool[0]).i;
 };
 
-/** Спокойная озвучка встроенным синтезатором речи: тихо, без спешки. Женский и мужской тембр различаются высотой тона. */
-export const speak = (text: string, choice: VoiceChoice = loadVoice()) => {
+const PITCH = { female: 1.1, male: 0.8 } as const;
+const RATE = 0.92;
+const VOLUME = 0.7;
+
+/** Спокойная озвучка: на телефоне через родной синтезатор речи Android, в браузере через speechSynthesis. */
+export const speak = async (text: string, choice: VoiceChoice = loadVoice()) => {
     if (choice === 'off') return;
-    const synth = typeof window !== 'undefined' ? window.speechSynthesis : undefined;
-    if (!synth || typeof SpeechSynthesisUtterance === 'undefined') return;
+    const l = lang();
     try {
-        const l = lang();
+        if (Capacitor.isNativePlatform()) {
+            const { voices } = await TextToSpeech.getSupportedVoices();
+            const idx = pickIndex(voices, l, choice);
+            await TextToSpeech.speak({
+                text, lang: idx >= 0 ? voices[idx].lang : l, rate: RATE, pitch: PITCH[choice], volume: VOLUME,
+                voice: idx >= 0 ? idx : undefined, queueStrategy: 0,
+            });
+            return;
+        }
+        const synth = typeof window !== 'undefined' ? window.speechSynthesis : undefined;
+        if (!synth || typeof SpeechSynthesisUtterance === 'undefined') return;
         const u = new SpeechSynthesisUtterance(text);
+        const vs = synth.getVoices();
+        const idx = pickIndex(vs, l, choice);
         u.lang = l;
-        const v = pickVoice(synth.getVoices(), l, choice);
-        if (v) { u.voice = v; u.lang = v.lang; }
-        u.rate = 0.92;
-        u.volume = 0.7;
-        u.pitch = choice === 'female' ? 1.1 : 0.75;
+        if (idx >= 0) { u.voice = vs[idx]; u.lang = vs[idx].lang; }
+        u.rate = RATE; u.volume = VOLUME; u.pitch = PITCH[choice];
         synth.cancel();
         synth.speak(u);
-    } catch { /* синтезатора нет */ }
+    } catch (e) { console.warn('Голос не воспроизведён:', e); }
 };
 
 export const speakAlert = (key: (typeof VOICE_ALERTS)[number]['key'], choice: VoiceChoice = loadVoice()) => speak(t(key), choice);

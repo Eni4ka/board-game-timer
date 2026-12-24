@@ -91,32 +91,10 @@ function App() {
         return () => { cancelled = true; lock?.release().catch(() => {}); };
     }, [running]);
 
-    // Звуки: «спешите» в последнюю минуту и сигнал окончания времени
-    const hurryRef = useRef<HTMLAudioElement | null>(null);
-    const hurryOn = useRef(false);
+    // Звук окончания времени (музыки в последнюю минуту нет: предупреждения только голосом)
     const finishRef = useRef<HTMLAudioElement | null>(null);
     const finishPlayed = useRef(false);
     const activeTime = active?.time ?? 0;
-
-    useEffect(() => {
-        if (!hurryRef.current) {
-            hurryRef.current = new Audio('sounds/hurry.mp3');
-            hurryRef.current.loop = true;
-        }
-        const should = mode === 'timer' && running && activeTime <= 60 && activeTime > 0;
-        if (should && !hurryOn.current) {
-            hurryOn.current = true;
-            hurryRef.current.currentTime = 0;
-            hurryRef.current.play().catch(() => { hurryOn.current = false; });
-        }
-        if (!should && hurryOn.current) {
-            hurryRef.current.pause();
-            hurryRef.current.currentTime = 0;
-            hurryOn.current = false;
-        }
-    }, [activeTime, running, mode]);
-
-    useEffect(() => () => { hurryRef.current?.pause(); }, []);
 
     useEffect(() => {
         if (!finishRef.current) finishRef.current = new Audio('sounds/time-up.mp3');
