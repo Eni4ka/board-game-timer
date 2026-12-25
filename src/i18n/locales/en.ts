@@ -58,6 +58,8 @@ const en: Dict = {
   voice5min: "Five minutes left",
   voice2min: "Two minutes left",
   voice30sec: "Thirty seconds left",
+  soundOn: "Turn sound on",
+  soundOff: "Turn sound off",
 };
 
 export default en;

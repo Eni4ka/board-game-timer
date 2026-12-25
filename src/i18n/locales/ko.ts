@@ -54,6 +54,8 @@ const ko: Partial<Dict> = {
   voice5min: "5분 남았습니다",
   voice2min: "2분 남았습니다",
   voice30sec: "30초 남았습니다",
+  soundOn: "소리 켜기",
+  soundOff: "소리 끄기",
 };
 
 export default ko;

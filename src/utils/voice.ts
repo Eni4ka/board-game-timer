@@ -1,6 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import { TextToSpeech } from '@capacitor-community/text-to-speech';
 import { lang, t } from '../i18n';
+import { isMuted } from './sound';
 
 export type VoiceChoice = 'off' | 'female' | 'male';
 const KEY = 'board-game-timer-voice';
@@ -11,6 +12,9 @@ export const VOICE_ALERTS = [
     { at: 120, key: 'voice2min' },
     { at: 30, key: 'voice30sec' },
 ] as const;
+
+/** Языки и голоса, для которых в приложении есть записанная озвучка (public/sounds/voice/<язык>-<f|m>-<5|2|30>.mp3). */
+const RECORDED = new Set(["de-f", "de-m", "en-f", "en-m", "es-f", "es-m", "fr-f", "fr-m", "it-f", "it-m", "pl-f", "pl-m", "pt-m", "ru-f", "ru-m", "tr-m", "uk-f", "uk-m", "zh-f"]);
 
 export const loadVoice = (): VoiceChoice => {
     try { const v = localStorage.getItem(KEY); return v === 'male' || v === 'off' ? v : 'female'; } catch { return 'female'; }
@@ -69,4 +73,23 @@ export const speak = async (text: string, choice: VoiceChoice = loadVoice()) => 
     } catch (e) { console.warn('Голос не воспроизведён:', e); }
 };
 
-export const speakAlert = (key: (typeof VOICE_ALERTS)[number]['key'], choice: VoiceChoice = loadVoice()) => speak(t(key), choice);
+const FILE_ID = { voice5min: '5', voice2min: '2', voice30sec: '30' } as const;
+let current: HTMLAudioElement | null = null;
+
+/** Записанный голос из самого приложения; false, если для языка и тембра записи нет. */
+const playRecorded = (key: keyof typeof FILE_ID, choice: 'female' | 'male') => {
+    const tag = `${lang()}-${choice === 'female' ? 'f' : 'm'}`;
+    if (!RECORDED.has(tag)) return false;
+    current?.pause();
+    const a = new Audio(`sounds/voice/${tag}-${FILE_ID[key]}.mp3`);
+    a.volume = 0.8;
+    current = a;
+    a.play().catch((e) => console.warn('Голос не воспроизведён:', e));
+    return true;
+};
+
+/** Предупреждение голосом: сначала запись, если её нет для языка и тембра, то синтезатор речи телефона. */
+export const speakAlert = (key: keyof typeof FILE_ID, choice: VoiceChoice = loadVoice()) => {
+    if (choice === 'off' || isMuted()) return;
+    if (!playRecorded(key, choice)) void speak(t(key), choice);
+};

@@ -54,6 +54,8 @@ const es: Partial<Dict> = {
   voice5min: "Quedan cinco minutos",
   voice2min: "Quedan dos minutos",
   voice30sec: "Quedan treinta segundos",
+  soundOn: "Activar sonido",
+  soundOff: "Silenciar",
 };
 
 export default es;

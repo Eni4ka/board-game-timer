@@ -56,6 +56,8 @@ const ru = {
   voice5min: "Осталось пять минут",
   voice2min: "Осталось две минуты",
   voice30sec: "Осталось тридцать секунд",
+  soundOn: "Включить звук",
+  soundOff: "Выключить звук",
 };
 
 export type Dict = typeof ru;

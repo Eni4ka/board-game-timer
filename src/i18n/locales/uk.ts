@@ -54,6 +54,8 @@ const uk: Partial<Dict> = {
   voice5min: "Залишилося п'ять хвилин",
   voice2min: "Залишилося дві хвилини",
   voice30sec: "Залишилося тридцять секунд",
+  soundOn: "Увімкнути звук",
+  soundOff: "Вимкнути звук",
 };
 
 export default uk;

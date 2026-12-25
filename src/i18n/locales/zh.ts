@@ -54,6 +54,8 @@ const zh: Partial<Dict> = {
   voice5min: "还剩五分钟",
   voice2min: "还剩两分钟",
   voice30sec: "还剩三十秒",
+  soundOn: "开启声音",
+  soundOff: "静音",
 };
 
 export default zh;

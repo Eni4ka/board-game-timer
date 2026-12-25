@@ -54,6 +54,8 @@ const ja: Partial<Dict> = {
   voice5min: "残り5分です",
   voice2min: "残り2分です",
   voice30sec: "残り30秒です",
+  soundOn: "音を出す",
+  soundOff: "ミュート",
 };
 
 export default ja;

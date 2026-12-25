@@ -5,11 +5,11 @@ import MiniPlayer from './components/MiniPlayer';
 import Settings, { type SetupResult } from './components/Settings';
 import SettingsIcon from './components/SettingsIcon';
 import type { Player } from './types';
-import { playClick, smallPlayClick } from './utils/sound';
+import { isMuted, playClick, setMuted, smallPlayClick } from './utils/sound';
 import { applyKit, kitById, loadKitId, remapColor, saveKitId } from './theme/kits';
 import { t, defaultNameIndex, loadLangPref, setLangPref, lang, type LangPref } from './i18n';
 import { loadState, saveState } from './utils/storage';
-import { crossedAlert, loadVoice, saveVoice, speak, speakAlert, type VoiceChoice } from './utils/voice';
+import { crossedAlert, loadVoice, saveVoice, speakAlert, type VoiceChoice } from './utils/voice';
 import { track, flushGame, gameStarted, gameRestored, turnPassed, playTick, setKitProperty } from './utils/analytics';
 
 const defaultPlayers = (palette: string[]): Player[] => [
@@ -32,6 +32,7 @@ function App() {
     const [mode, setMode] = useState<'stopwatch' | 'timer'>(saved?.mode ?? 'stopwatch');
     const [startTime, setStartTime] = useState(saved?.startTime ?? 300);
     const [autoPass, setAutoPass] = useState(saved?.autoPass ?? false);
+    const [muted, setMutedState] = useState(isMuted);
     const [voice, setVoice] = useState<VoiceChoice>(loadVoice);
 
     const running = !paused && !showSetup;
@@ -101,9 +102,9 @@ function App() {
         if (mode === 'timer' && running && activeTime === 0 && !finishPlayed.current) {
             finishPlayed.current = true;
             finishRef.current.currentTime = 0;
-            finishRef.current.play().catch(() => {});
+            if (!isMuted()) finishRef.current.play().catch(() => {});
             track('time_up', { auto_pass: autoPass, players: n });
-            try { navigator.vibrate?.([300, 100, 300]); } catch { /* вибрации нет */ }
+            try { if (!isMuted()) navigator.vibrate?.([300, 100, 300]); } catch { /* вибрации нет */ }
         }
         if (activeTime > 0) finishPlayed.current = false;
     }, [activeTime, running, mode, autoPass, n]);
@@ -122,7 +123,7 @@ function App() {
         setVoice(v);
         saveVoice(v);
         track('voice_change', { voice: v });
-        if (v !== 'off') speak(t('voice5min'), v); // короткий пример выбранного голоса
+        if (v !== 'off') speakAlert('voice5min', v); // короткий пример выбранного голоса
     };
 
     // Новый ход — сигнал об окончании времени может сработать снова
@@ -215,6 +216,14 @@ function App() {
                     onClick={() => { smallPlayClick(); track('setup_open', { started }); setShowSetup(true); }}
                 >
                     <SettingsIcon />
+                </button>
+                <button
+                    className="mute-button ctl"
+                    aria-label={muted ? t('soundOn') : t('soundOff')}
+                    aria-pressed={muted}
+                    onClick={() => { const m = !muted; setMuted(m); setMutedState(m); track('mute_toggle', { muted: m }); }}
+                >
+                    {muted ? '🔇' : '🔊'}
                 </button>
                 <button className="pause-button ctl" onClick={() => { playClick(); track(paused ? 'resume' : 'pause', { mode }); setPaused((p) => !p); }}
                         aria-label={paused ? t('resume') : t('pause')}>

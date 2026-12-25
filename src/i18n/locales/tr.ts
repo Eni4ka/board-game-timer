@@ -54,6 +54,8 @@ const tr: Partial<Dict> = {
   voice5min: "Beş dakika kaldı",
   voice2min: "İki dakika kaldı",
   voice30sec: "Otuz saniye kaldı",
+  soundOn: "Sesi aç",
+  soundOff: "Sesi kapat",
 };
 
 export default tr;
