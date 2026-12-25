@@ -8,6 +8,7 @@ import { clampName, nameLength, NAME_MAX } from '../utils/names';
 import { MAX_PLAYERS, MIN_SECONDS, MAX_SECONDS, loadDraft, saveDraft, clearDraft } from '../utils/storage';
 import { BUILD, showBuildInfo, formatBuildDate } from '../utils/build';
 import type { Player } from '../types';
+import type { VoiceChoice } from '../utils/voice';
 
 export type SetupResult = { players: Player[]; mode: 'stopwatch' | 'timer'; startTime: number; autoPass: boolean };
 
@@ -21,6 +22,8 @@ type Props = {
     onKitChange: (id: string) => void;
     langPref: LangPref;
     onLangChange: (p: LangPref) => void;
+    voice: VoiceChoice;
+    onVoiceChange: (v: VoiceChoice) => void;
     onStart: (cfg: SetupResult) => void;
     onClose: () => void;
 };
@@ -32,7 +35,7 @@ const QUICK_MINUTES = [1, 3, 5, 10, 15, 30];
 const digits = (s: string) => s.replace(/\D/g, '').slice(0, 3);
 const clampSeconds = (total: number) => Math.min(MAX_SECONDS, Math.max(MIN_SECONDS, total));
 
-const Settings = ({ players, mode, startTime, autoPass, canContinue, kitId, onKitChange, langPref, onLangChange, onStart, onClose }: Props) => {
+const Settings = ({ players, mode, startTime, autoPass, canContinue, kitId, onKitChange, langPref, onLangChange, voice, onVoiceChange, onStart, onClose }: Props) => {
     const PALETTE = kitById(kitId).players;
     const [draft] = useState(loadDraft);
     const [list, setList] = useState<Row[]>((draft?.players ?? players).map((p, i) => ({ ...p, id: i })));
@@ -262,6 +265,18 @@ const Settings = ({ players, mode, startTime, autoPass, canContinue, kitId, onKi
                     <option value="auto">{t('languageAuto')}</option>
                     {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
                 </select>
+            </section>
+
+            <section>
+                <h3>{t('voiceTitle')}</h3>
+                <div className="kits" role="radiogroup" aria-label={t('voiceTitle')}>
+                    {(['female', 'male', 'off'] as const).map((v) => (
+                        <button key={v} role="radio" aria-checked={voice === v}
+                                className={`kit-card ${voice === v ? 'selected' : ''}`} onClick={() => onVoiceChange(v)}>
+                            {t(v === 'female' ? 'voiceFemale' : v === 'male' ? 'voiceMale' : 'voiceOff')}
+                        </button>
+                    ))}
+                </div>
             </section>
 
             <div className="setup-actions">

@@ -5,10 +5,11 @@ import MiniPlayer from './components/MiniPlayer';
 import Settings, { type SetupResult } from './components/Settings';
 import SettingsIcon from './components/SettingsIcon';
 import type { Player } from './types';
-import { playClick, smallPlayClick } from './utils/sound';
+import { isMuted, playClick, setMuted, smallPlayClick } from './utils/sound';
 import { applyKit, kitById, loadKitId, remapColor, saveKitId } from './theme/kits';
 import { t, defaultNameIndex, loadLangPref, setLangPref, lang, type LangPref } from './i18n';
 import { loadState, saveState } from './utils/storage';
+import { crossedAlert, loadVoice, saveVoice, speakAlert, type VoiceChoice } from './utils/voice';
 import { track, flushGame, gameStarted, gameRestored, turnPassed, playTick, setKitProperty } from './utils/analytics';
 
 const defaultPlayers = (palette: string[]): Player[] => [
@@ -31,6 +32,8 @@ function App() {
     const [mode, setMode] = useState<'stopwatch' | 'timer'>(saved?.mode ?? 'stopwatch');
     const [startTime, setStartTime] = useState(saved?.startTime ?? 300);
     const [autoPass, setAutoPass] = useState(saved?.autoPass ?? false);
+    const [muted, setMutedState] = useState(isMuted);
+    const [voice, setVoice] = useState<VoiceChoice>(loadVoice);
 
     const running = !paused && !showSetup;
 
@@ -89,44 +92,39 @@ function App() {
         return () => { cancelled = true; lock?.release().catch(() => {}); };
     }, [running]);
 
-    // Звуки: «спешите» в последнюю минуту и сигнал окончания времени
-    const hurryRef = useRef<HTMLAudioElement | null>(null);
-    const hurryOn = useRef(false);
+    // Звук окончания времени (музыки в последнюю минуту нет: предупреждения только голосом)
     const finishRef = useRef<HTMLAudioElement | null>(null);
     const finishPlayed = useRef(false);
     const activeTime = active?.time ?? 0;
-
-    useEffect(() => {
-        if (!hurryRef.current) {
-            hurryRef.current = new Audio('sounds/hurry.mp3');
-            hurryRef.current.loop = true;
-        }
-        const should = mode === 'timer' && running && activeTime <= 60 && activeTime > 0;
-        if (should && !hurryOn.current) {
-            hurryOn.current = true;
-            hurryRef.current.currentTime = 0;
-            hurryRef.current.play().catch(() => { hurryOn.current = false; });
-        }
-        if (!should && hurryOn.current) {
-            hurryRef.current.pause();
-            hurryRef.current.currentTime = 0;
-            hurryOn.current = false;
-        }
-    }, [activeTime, running, mode]);
-
-    useEffect(() => () => { hurryRef.current?.pause(); }, []);
 
     useEffect(() => {
         if (!finishRef.current) finishRef.current = new Audio('sounds/time-up.mp3');
         if (mode === 'timer' && running && activeTime === 0 && !finishPlayed.current) {
             finishPlayed.current = true;
             finishRef.current.currentTime = 0;
-            finishRef.current.play().catch(() => {});
+            if (!isMuted()) finishRef.current.play().catch(() => {});
             track('time_up', { auto_pass: autoPass, players: n });
-            try { navigator.vibrate?.([300, 100, 300]); } catch { /* вибрации нет */ }
+            try { if (!isMuted()) navigator.vibrate?.([300, 100, 300]); } catch { /* вибрации нет */ }
         }
         if (activeTime > 0) finishPlayed.current = false;
     }, [activeTime, running, mode, autoPass, n]);
+
+    // Голосовые предупреждения: за 5 минут, 2 минуты и 30 секунд до конца времени
+    const prevTime = useRef<{ idx: number; time: number }>({ idx: activeIndex, time: activeTime });
+    useEffect(() => {
+        const p = prevTime.current;
+        prevTime.current = { idx: activeIndex, time: activeTime };
+        if (!(mode === 'timer' && running) || p.idx !== activeIndex) return;
+        const a = crossedAlert(p.time, activeTime);
+        if (a) speakAlert(a.key, voice);
+    }, [activeTime, activeIndex, running, mode, voice]);
+
+    const changeVoice = (v: VoiceChoice) => {
+        setVoice(v);
+        saveVoice(v);
+        track('voice_change', { voice: v });
+        if (v !== 'off') speakAlert('voice5min', v); // короткий пример выбранного голоса
+    };
 
     // Новый ход — сигнал об окончании времени может сработать снова
     useEffect(() => { finishPlayed.current = false; }, [activeIndex]);
@@ -219,6 +217,14 @@ function App() {
                 >
                     <SettingsIcon />
                 </button>
+                <button
+                    className="mute-button ctl"
+                    aria-label={muted ? t('soundOn') : t('soundOff')}
+                    aria-pressed={muted}
+                    onClick={() => { const m = !muted; setMuted(m); setMutedState(m); track('mute_toggle', { muted: m }); }}
+                >
+                    {muted ? '🔇' : '🔊'}
+                </button>
                 <button className="pause-button ctl" onClick={() => { playClick(); track(paused ? 'resume' : 'pause', { mode }); setPaused((p) => !p); }}
                         aria-label={paused ? t('resume') : t('pause')}>
                     {paused ? `▶ ${t('resume')}` : `❚❚ ${t('pause')}`}
@@ -237,6 +243,8 @@ function App() {
                         onKitChange={changeKit}
                         langPref={langPref}
                         onLangChange={changeLang}
+                        voice={voice}
+                        onVoiceChange={changeVoice}
                         onStart={startGame}
                         onClose={() => setShowSetup(false)}
                     />

@@ -47,6 +47,15 @@ const ja: Partial<Dict> = {
   kitWarmEvening: "あたたかい夜",
   kitNeon: "ネオン",
   kitDungeon: "ダンジョン",
+  voiceTitle: "音声アラート",
+  voiceOff: "オフ",
+  voiceFemale: "女性",
+  voiceMale: "男性",
+  voice5min: "残り5分です",
+  voice2min: "残り2分です",
+  voice30sec: "残り30秒です",
+  soundOn: "音を出す",
+  soundOff: "ミュート",
 };
 
 export default ja;

@@ -51,6 +51,15 @@ const en: Dict = {
   kitWarmEvening: "Warm evening",
   kitNeon: "Neon",
   kitDungeon: "Dungeon",
+  voiceTitle: "Voice alerts",
+  voiceOff: "Off",
+  voiceFemale: "Female",
+  voiceMale: "Male",
+  voice5min: "Five minutes left",
+  voice2min: "Two minutes left",
+  voice30sec: "Thirty seconds left",
+  soundOn: "Turn sound on",
+  soundOff: "Turn sound off",
 };
 
 export default en;

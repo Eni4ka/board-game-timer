@@ -47,6 +47,15 @@ const zh: Partial<Dict> = {
   kitWarmEvening: "温馨夜晚",
   kitNeon: "霓虹",
   kitDungeon: "地下城",
+  voiceTitle: "语音提醒",
+  voiceOff: "关闭",
+  voiceFemale: "女声",
+  voiceMale: "男声",
+  voice5min: "还剩五分钟",
+  voice2min: "还剩两分钟",
+  voice30sec: "还剩三十秒",
+  soundOn: "开启声音",
+  soundOff: "静音",
 };
 
 export default zh;

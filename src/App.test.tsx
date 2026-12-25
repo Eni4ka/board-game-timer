@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, act, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, act, fireEvent, cleanup, within } from '@testing-library/react';
 import App from './App';
+import { t } from './i18n';
 import { type Sink, setAnalyticsSink, _resetAnalytics } from './utils/analytics';
 
 const tick = (s: number) => act(() => { vi.advanceTimersByTime(s * 1000); });
@@ -275,7 +276,7 @@ describe('аналитика в игре', () => {
 
 describe('оформление', () => {
   it('в настройке можно выбрать тему, выбор сохраняется', () => {
-    const cards = screen.getAllByRole('radio');
+    const cards = within(screen.getByRole('radiogroup', { name: t('appearance') })).getAllByRole('radio');
     expect(cards.length).toBeGreaterThanOrEqual(1);
     const last = cards[cards.length - 1];
     fireEvent.click(last);
@@ -303,5 +304,22 @@ describe('сохранение настройки без запуска игры
     render(<App />);
     expect(screen.getByLabelText('Имя 1')).toHaveValue('Петя');
     expect(screen.getByText('Таймер').closest('button')).toHaveClass('selected');
+  });
+});
+
+describe('голосовые предупреждения', () => {
+  it('порог срабатывает только при пересечении сверху вниз', async () => {
+    const { crossedAlert } = await import('./utils/voice');
+    expect(crossedAlert(301, 300)?.at).toBe(300);
+    expect(crossedAlert(121, 120)?.at).toBe(120);
+    expect(crossedAlert(31, 30)?.at).toBe(30);
+    expect(crossedAlert(300, 299)).toBeUndefined();
+    expect(crossedAlert(10, 0)).toBeUndefined();
+    expect(crossedAlert(20, 25)).toBeUndefined();
+  });
+
+  it('выбор голоса сохраняется', () => {
+    fireEvent.click(screen.getByRole('radio', { name: t('voiceMale') }));
+    expect(localStorage.getItem('board-game-timer-voice')).toBe('male');
   });
 });
